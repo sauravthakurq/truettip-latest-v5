@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>True Trip - Plan Your Dream Trip</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Interactive Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Leaflet (Map) CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            300: '#F5D76E',
+                            400: '#D4AF37',
+                            500: '#C5A028',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Aspect ratio for portrait cards */
+        .aspect-portrait {
+            aspect-ratio: 3/4;
+        }
+        
+        /* Loading Animation */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Glass Panel Effects */
+        .glass-panel {
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.6), rgba(10, 10, 10, 0.9));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        /* Image Shine Effect */
+        .img-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+            transform: skewX(-25deg);
+            transition: 0.75s;
+        }
+        
+        /* Image Loading Shimmer Animation */
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+        
+        .img-loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .img-loading img {
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+        }
+        
+        .img-loaded {
+            background: none;
+            animation: none;
+        }
+        
+        .img-loaded img {
+            opacity: 1;
+        }
+        
+        /* Animated Route on Map */
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        .animated-route {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s linear forwards;
+        }
+        
+        /* Custom Map Marker Animation */
+        .custom-map-marker {
+            animation: markerBounce 2s ease-in-out infinite;
+        }
+        @keyframes markerBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .group:hover .img-container::after {
+            left: 125%;
+        }
+        
+        /* Timeline Progress Line */
+        .timeline-line-bg {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .timeline-line-fill {
+            background: linear-gradient(to bottom, #D4AF37, #F5D76E);
+            box-shadow: 0 0 10px #D4AF37;
+            height: 0;
+            transition: height 0.1s linear;
+        }
+        
+        /* Modal Transitions */
+        .modal-overlay {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            transform: translateY(50px) scale(0.95);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .modal-overlay.open .modal-content {
+            transform: translateY(0) scale(1);
+        }
+        
+        /* Leaflet Map Styles */
+        .leaflet-popup-content-wrapper {
+            background: rgba(20, 20, 20, 0.95) !important;
+            backdrop-filter: blur(10px);
+            color: #fff !important;
+            border: 1px solid #D4AF37;
+            border-radius: 10px;
+        }
+        .leaflet-popup-tip {
+            background: #D4AF37 !important;
+        }
+        .leaflet-div-icon {
+            background: transparent !important;
+            border: none !important;
+        }
+        
+        /* Prevent overlapping on mobile */
+        @media (max-width: 768px) {
+            #home-view {
+                padding-top: 0;
+            }
+            #home-view header {
+                min-height: calc(100vh - 5rem);
+            }
+            #planning-form {
+                margin-top: 20px;
+                max-width: calc(100vw - 2rem);
+            }
+            /* Ensure cards are fully visible */
+            .grid > div {
+                overflow: visible;
+            }
+            /* Prevent text overlap */
+            input, select {
+                font-size: 16px !important; /* Prevents zoom on iOS */
+            }
+            /* Fix button overflow */
+            #btn-generate {
+                min-height: 3.5rem;
+                white-space: nowrap;
+            }
+        }
+        
+        /* Better spacing for form fields on mobile */
+        @media (max-width: 640px) {
+            #planning-form .grid {
+                gap: 1rem;
+            }
+            #planning-form .p-2 {
+                padding: 0.5rem;
+            }
+            #planning-form input,
+            #planning-form select {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900 selection:bg-rose-100 selection:text-rose-900 relative">
+
+    <!-- ================= NAVBAR ================= -->
+    <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 py-2 bg-transparent border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="event.stopPropagation(); goBackToChat();">
+                <a class="flex shrink-0 items-center gap-2 leading-tight transition-opacity hover:opacity-60" aria-label="True Trip homepage" href="index.html">
+                    <svg viewBox="0 0 95 95" fill="currentColor" height="28" class="text-white nav-svg-logo" style="margin-right: 4px;">
+                        <path d="M66.814 22.017c5.65-1.05 8.92-4.359 9.848-9.929.585 5.368 4.681 9.243 9.767 9.888-5.59 1.03-8.88 4.319-9.808 9.95-.282-2.564-1.291-4.824-3.107-6.68-1.857-1.857-4.097-2.906-6.7-3.23ZM2.538 51.34c24.454-4.542 38.602-18.865 42.62-42.97 2.532 23.232 20.261 40 42.27 42.795C63.236 55.619 49 69.855 44.983 94.221c-1.223-11.091-5.59-20.873-13.45-28.908-8.035-8.035-17.729-12.576-28.995-13.973ZM0 14.937c7.534-1.4 11.893-5.812 13.13-13.238.78 7.157 6.243 12.323 13.023 13.184-7.453 1.372-11.839 5.758-13.076 13.265-.377-3.417-1.723-6.43-4.144-8.906C6.458 16.766 3.47 15.367 0 14.937Z"></path>
+                    </svg>
+<span style="font-family: Plus Jakarta Sans, sans-serif;" class="font-[800] text-[31px] tracking-[-0.04em] text-white mt-[3px] nav-text-logo">True Trip.</span>
+</a>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="hamburgerMenu" onclick="openMenuPopup()" class="inline-flex items-center justify-center size-9 rounded-full hover:bg-white/10 transition -mr-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 size-7">
+                        <path d="M20.357 7.753H3.643M11.643 16.61h-8"></path>
+                    </svg>
+                </button>
+                <button onclick="event.stopPropagation(); goBackToChat();" class="px-4 py-1.5 rounded-full font-semibold text-sm transition-all bg-gray-500/20 backdrop-blur-sm text-white hover:bg-gray-500/30 border border-gray-400/20 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    <span class="hidden md:inline">Close</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= HOME VIEW ================= -->
+    <div id="home-view" class="transition-opacity duration-300 opacity-100">
+        
+        <!-- HERO HEADER -->
+        <header class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?q=80&w=2070&auto=format&fit=crop" alt="Cover" crossorigin="anonymous" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-stone-50"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-5xl px-6">
+                <div class="text-center mb-10 text-white">
+                    <h1 class="text-5xl md:text-7xl font-extrabold mb-4 tracking-tight drop-shadow-xl">
+                        Plan Your Dream Trip
+                    </h1>
+                    <p class="text-xl text-white/90 font-medium max-w-2xl mx-auto drop-shadow-md">
+                        AI-powered itineraries for India.
+                    </p>
+                </div>
+
+                <!-- FORM CARD -->
+                <div id="planning-form" class="bg-white/95 backdrop-blur-sm rounded-[2.5rem] shadow-2xl p-4 sm:p-6 md:p-8 max-w-5xl mx-auto transform transition-all hover:scale-[1.005]">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+                        
+                        <!-- Destination -->
+                        <div class="md:col-span-6 p-2 relative group">
+                            <label class="text-xs font-bold text-black uppercase tracking-widest block mb-2">Destination</label>
+                            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-2 group-focus-within:border-black transition-colors">
+                                <i data-lucide="map-pin" class="text-rose-500 w-6 h-6"></i>
+                                <input type="text" id="inp-destination" placeholder="Kahan jaana hai?" class="w-full text-black font-bold text-xl placeholder:text-gray-400 outline-none bg-transparent">
+                            </div>
+                        </div>
+
+                        <!-- Budget -->
+                        <div class="md:col-span-6 p-2 relative group">
+                            <label class="text-xs font-bold text-black uppercase tracking-widest block mb-2">Total Budget (Approx)</label>
+                            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-2 group-focus-within:border-black transition-colors">
+                                <i data-lucide="wallet" class="text-rose-500 w-6 h-6"></i>
+                                <input type="text" id="inp-budget" placeholder="Ex: 20000" class="w-full text-black font-bold text-xl placeholder:text-gray-400 outline-none bg-transparent">
+                            </div>
+                        </div>
+
+                        <!-- Travelers -->
+                        <div class="md:col-span-4 p-2 relative group">
+                            <label class="text-xs font-bold text-black uppercase tracking-widest block mb-2">Travelers</label>
+                            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-2 group-focus-within:border-black transition-colors">
+                                <i data-lucide="users" class="text-slate-400 w-5 h-5"></i>
+                                <input type="number" id="inp-travelers" placeholder="2" value="2" class="w-full text-black font-bold text-lg placeholder:text-black outline-none bg-transparent">
+                            </div>
+                        </div>
+
+                        <!-- Days -->
+                        <div class="md:col-span-4 p-2 relative group">
+                            <label class="text-xs font-bold text-black uppercase tracking-widest block mb-2">Days</label>
+                            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-2 group-focus-within:border-black transition-colors">
+                                <i data-lucide="calendar" class="text-slate-400 w-5 h-5"></i>
+                                <select id="inp-days" class="w-full outline-none text-black font-bold text-lg bg-transparent cursor-pointer">
+                                    <option value="2">2 Days</option>
+                                    <option value="3" selected>3 Days</option>
+                                    <option value="4">4 Days</option>
+                                    <option value="5">5 Days</option>
+                                    <option value="7">7 Days</option>
+                                    <option value="10">10 Days</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Type -->
+                        <div class="md:col-span-4 p-2 relative group">
+                            <label class="text-xs font-bold text-black uppercase tracking-widest block mb-2">Type</label>
+                            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-2 group-focus-within:border-black transition-colors">
+                                <i data-lucide="compass" class="text-slate-400 w-5 h-5"></i>
+                                <select id="inp-type" class="w-full outline-none text-black font-bold text-lg bg-transparent cursor-pointer">
+                                    <option value="friends">Friends</option>
+                                    <option value="couple">Couple</option>
+                                    <option value="family">Family</option>
+                                    <option value="solo">Solo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Button -->
+                        <div class="md:col-span-12 flex items-center mt-2">
+                            <button onclick="generateItinerary()" id="btn-generate" class="w-full h-14 sm:h-16 rounded-2xl bg-black text-white font-bold text-lg sm:text-xl flex items-center justify-center gap-2 hover:bg-slate-900 transition-all active:scale-95 disabled:bg-slate-300 shadow-xl cursor-pointer">
+                                <span id="btn-text">MAKE MY PLAN</span>
+                                <i id="btn-loader" data-lucide="loader-2" class="hidden spinner w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="error-msg" class="hidden mt-4 text-center bg-red-100 text-red-600 py-2 rounded-lg font-medium"></div>
+            </div>
+        </header>
+
+        <!-- EXPLORE DESTINATIONS -->
+        <section class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="mb-10 text-center md:text-left">
+                <h2 class="text-4xl font-extrabold text-slate-900 mb-2">Travel Inspiration</h2>
+                <p class="text-slate-500 font-medium">Discover curated experiences around the world</p>
+            </div>
+            <div id="inspiration-list" class="px-2">
+                <ul id="card-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+                    <!-- JS will populate this -->
+                </ul>
+            </div>
+        </section>
+
+        <footer class="bg-white border-t border-slate-100 py-16 text-center">
+            <p class="text-slate-400 font-medium tracking-wide">© 2026 design and developed by saurav thakur</p>
+        </footer>
+    </div>
+
+    <!-- ================= ITINERARY VIEW ================= -->
+    <div id="itinerary-view" class="fixed inset-0 z-40 bg-[#050505] overflow-y-auto animate-in slide-in-from-bottom duration-500 hidden scroll-smooth">
+        
+        <!-- Ambient Background Lights -->
+        <div class="fixed top-0 left-0 w-full h-screen overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-950/20 rounded-full blur-[120px] animate-pulse"></div>
+            <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-gold-600/10 rounded-full blur-[120px] animate-pulse" style="animation-duration: 4s;"></div>
+        </div>
+
+        <!-- Close Button (Fixed) -->
+        <button onclick="event.stopPropagation(); goBackToChat();" class="fixed top-6 right-6 z-50 p-3 rounded-full bg-black/50 hover:bg-gold-500 text-white hover:text-black transition-colors border border-white/10 backdrop-blur-md">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+
+        <div id="pdf-container" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 md:py-16 relative">
+            
+            <!-- Header -->
+            <header id="main-header" class="text-center relative mb-4 sm:mb-6">
+                <div class="flex gap-2 justify-center mb-2" id="header-tags">
+                    <!-- Tags inserted by JS -->
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-6xl font-display font-medium text-white tracking-tight mb-1 leading-tight">
+                    <span id="itin-title-main">Destination</span><span class="text-gold-500">.</span>
+                </h1>
+                <p id="itin-subtitle" class="text-slate-400 font-serif italic text-sm sm:text-base tracking-wide leading-tight">
+                    Your Journey Awaits
+                </p>
+            </header>
+
+            <!-- Interactive Map Trigger -->
+            <div class="flex justify-center mb-6 sm:mb-8">
+                <button onclick="openItinMapModal()" class="group flex items-center gap-3 px-8 py-4 glass-panel rounded-full hover:bg-gold-500/10 transition-all border border-gold-500/30 hover:border-gold-500">
+                    <div class="p-2 bg-gold-500/20 rounded-full text-gold-400 group-hover:text-gold-300">
+                        <i data-lucide="map" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Interactive</p>
+                        <p class="text-white font-serif">View Trip Route</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+
+            <!-- Stats Bar -->
+            <div id="trip-stats-bar" class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-6 sm:mb-10 md:mb-16">
+                <!-- Dynamic Stats -->
+            </div>
+
+            <!-- Timeline Container -->
+            <div class="relative" id="itin-timeline-container">
+                <!-- Animated Vertical Line -->
+                <div class="absolute left-[23px] top-0 bottom-0 w-[2px] timeline-line-bg z-0 rounded-full"></div>
+                <div id="itin-scroll-progress" class="absolute left-[23px] top-0 w-[2px] timeline-line-fill z-0 rounded-full"></div>
+
+                <!-- Cards Container -->
+                <div id="itin-cards-container">
+                    <!-- Cards Injected Here by JS -->
+                </div>
+                
+                <div class="absolute left-[23px] bottom-0 w-[2px] h-12 bg-gradient-to-t from-transparent to-[#050505] z-10"></div>
+            </div>
+
+            <!-- Food & Stay Section -->
+            <div class="grid md:grid-cols-2 gap-6 sm:gap-8 mt-12 sm:mt-16 md:mt-20">
+                <!-- Stay -->
+                <div class="glass-panel p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="p-3 bg-indigo-500/20 text-indigo-300 rounded-2xl border border-indigo-500/30">
+                            <i data-lucide="bed" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-serif text-white">Where to Stay</h3>
+                    </div>
+                    <div id="itin-stay-content">
+                        <p class="text-xl font-medium text-white mb-2" id="stay-area-premium">Loading...</p>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-4" id="stay-desc-premium">...</p>
+                        <div class="flex flex-wrap gap-2">
+                             <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs text-gold-300" id="stay-price-premium">...</span>
+                             <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs text-slate-300" id="stay-options-premium">...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food -->
+                <div class="glass-panel p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl group-hover:bg-orange-500/20 transition-all"></div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="p-3 bg-orange-500/20 text-orange-300 rounded-2xl border border-orange-500/30">
+                            <i data-lucide="utensils" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-serif text-white">What to Eat</h3>
+                    </div>
+                    <div id="itin-food-content">
+                        <p class="text-xl font-medium text-white mb-2">Must Try Delicacies</p>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-4" id="food-must-premium">...</p>
+                        <div class="p-3 bg-white/5 border border-white/10 rounded-xl">
+                            <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Top Spots</p>
+                            <p class="text-sm text-white" id="food-spots-premium">...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Breakdown -->
+            <div class="mt-12 glass-panel p-8 md:p-12 rounded-3xl">
+                <h3 class="text-2xl font-serif text-white mb-8 text-center">Estimated Expense Breakdown</h3>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+                    <div class="w-full max-w-xs relative h-64">
+                        <canvas id="budgetChartPremium"></canvas>
+                    </div>
+                    <div id="budget-legend-premium" class="space-y-4">
+                        <!-- Legend Items -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA & Download -->
+            <div class="mt-24 text-center pb-20 space-y-4">
+                <button onclick="switchView('booking')" class="w-full md:w-auto px-12 py-5 bg-white text-black rounded-full font-bold text-lg hover:bg-gold-400 hover:text-white transition-all duration-300 shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+                    Book Hotels for <span class="itin-dest-name-span"></span>
+                </button>
+                <button id="downloadBtnPremium" onclick="generatePremiumPDF()" class="w-full md:w-auto px-12 py-5 border border-white/20 text-slate-300 rounded-full font-bold text-lg hover:bg-white/5 hover:text-white transition-all duration-300 flex items-center justify-center gap-3 md:inline-flex ml-0 md:ml-4">
+                    <i data-lucide="download" class="w-5 h-5"></i> <span>Download Itinerary</span>
+                </button>
+                <p class="mt-8 text-[10px] text-slate-600 uppercase tracking-[0.3em]">Premium AI Travel Experience</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= MAP MODAL ================= -->
+    <div id="itin-map-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-0 md:p-8 modal-overlay bg-black/95 backdrop-blur-xl">
+        <button onclick="closeItinMapModal()" class="absolute top-6 right-6 z-50 p-2 rounded-full bg-black/50 hover:bg-gold-500 text-white hover:text-black transition-colors border border-white/10">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+
+        <div class="modal-content w-full h-full md:rounded-3xl overflow-hidden shadow-2xl flex flex-col glass-panel border border-gold-500/20 relative">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/40 z-10">
+                <h2 class="text-2xl font-serif text-white">Trip Route</h2>
+                <div class="flex gap-4 text-xs font-mono">
+                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-gold-500"></div> Day 1</div>
+                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-cyan-500"></div> Day 2</div>
+                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-purple-500"></div> Day 3</div>
+                </div>
+            </div>
+            
+            <!-- Map Container -->
+            <div id="leaflet-map" class="w-full h-full bg-[#111]"></div>
+
+            <!-- Day/Night Toggle -->
+            <button onclick="toggleItinMapTheme()" id="itin-map-theme-toggle" class="absolute bottom-8 right-8 z-[1000] p-4 rounded-full glass-panel border border-white/20 text-gold-400 hover:bg-white/10 transition-all shadow-[0_0_20px_rgba(0,0,0,0.5)] group">
+                <i data-lucide="sun" id="itin-theme-icon" class="w-6 h-6 transition-transform group-hover:rotate-90"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= DAY DETAIL MODAL ================= -->
+    <div id="itin-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-4 modal-overlay bg-black/95 backdrop-blur-xl">
+        <button onclick="closeItinDayModal()" class="absolute top-6 right-6 z-50 p-2 rounded-full bg-black/50 hover:bg-gold-500 text-white hover:text-black transition-colors border border-white/10">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+
+        <div class="modal-content w-full h-full md:max-w-6xl md:h-[90vh] bg-[#0a0a0a] border border-white/10 md:rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row">
+            
+            <!-- Left: Hero Image -->
+            <div class="w-full md:w-1/3 relative h-64 md:h-full shrink-0">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent z-10 md:bg-gradient-to-r md:from-transparent md:to-[#0a0a0a]"></div>
+                <img id="itin-modal-img" src="" class="w-full h-full object-cover">
+                <div class="absolute bottom-0 left-0 p-6 z-20 w-full">
+                    <span id="itin-modal-day-badge" class="inline-block px-3 py-1 bg-gold-500 text-black text-xs font-bold rounded mb-2"></span>
+                    <h2 id="itin-modal-title" class="text-3xl md:text-4xl font-serif text-white leading-tight mb-2"></h2>
+                    <p id="itin-modal-cost" class="text-gold-400 font-mono text-sm"></p>
+                </div>
+            </div>
+
+            <!-- Right: Detailed Timeline -->
+            <div class="w-full md:w-2/3 p-6 md:p-12 overflow-y-auto bg-[#0a0a0a]">
+                
+                <!-- Timeline Items -->
+                <div class="space-y-12 relative border-l border-white/10 pl-8 ml-3" id="itin-modal-timeline-content">
+                    <!-- Dynamic Morning/Afternoon/Evening -->
+                </div>
+
+                <!-- Pro Tip Box -->
+                <div class="mt-12 p-6 rounded-2xl bg-gradient-to-r from-gold-900/20 to-transparent border border-gold-500/20 flex gap-4">
+                    <div class="shrink-0 w-10 h-10 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-gold-400 font-bold uppercase text-xs tracking-widest mb-2">Pro Tip</h4>
+                        <p id="itin-modal-pro-tip" class="text-slate-300 text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Footer Stats -->
+                <div class="mt-8 flex flex-wrap gap-3" id="itin-modal-stats">
+                    <!-- Stats Badges -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BOOKING VIEW ================= -->
+    <div id="booking-view" class="fixed inset-0 z-50 overflow-y-auto hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2000&auto=format&fit=crop');">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+        
+        <div class="relative z-10 min-h-screen flex flex-col">
+            <!-- Header -->
+            <div class="p-6 flex items-center gap-4 text-white">
+                <button onclick="switchView('itinerary')" class="p-2 hover:bg-white/20 rounded-full backdrop-blur-md">
+                    <i data-lucide="arrow-right" class="w-6 h-6 rotate-180"></i>
+                </button>
+                <h1 class="text-2xl font-bold">Complete Booking</h1>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center p-4">
+                <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl p-8 animate-in slide-in-from-bottom-10">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-extrabold text-slate-900 mb-1">Stay at <span class="itin-dest-name-span">Destination</span></h2>
+                        <p class="text-slate-500 font-medium">Fill details to reserve your spot.</p>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <form id="booking-form" onsubmit="handleBooking(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Full Name</label>
+                            <input required type="text" class="w-full p-4 bg-slate-50 rounded-xl font-bold outline-none focus:ring-2 focus:ring-black text-lg" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Phone Number</label>
+                            <input required type="tel" class="w-full p-4 bg-slate-50 rounded-xl font-bold outline-none focus:ring-2 focus:ring-black text-lg" placeholder="+91 98765...">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Check In</label>
+                                <input required type="date" class="w-full p-4 bg-slate-50 rounded-xl font-bold outline-none focus:ring-2 focus:ring-black">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Guests</label>
+                                <input required type="number" id="booking-guests" class="w-full p-4 bg-slate-50 rounded-xl font-bold outline-none focus:ring-2 focus:ring-black text-lg">
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit" class="w-full py-4 bg-black text-white rounded-2xl font-bold text-xl hover:bg-slate-900 shadow-xl active:scale-95 transition-all">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Success View -->
+                    <div id="booking-success" class="hidden text-center py-10 animate-in zoom-in">
+                        <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i data-lucide="check-circle" class="w-12 h-12"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold mb-2">You're Going! ✈️</h2>
+                        <p class="text-slate-500 text-lg">Booking confirmed for <span class="itin-dest-name-span"></span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DESTINATION MODAL ================= -->
+    <div id="dest-modal" class="fixed inset-0 z-[60] flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm hidden animate-in fade-in duration-200" onclick="closeDestModal()">
+        <!-- Background Blur Image -->
+        <div id="dest-modal-bg" class="absolute inset-0 -z-10 blur-xl opacity-60 bg-cover bg-center"></div>
+
+        <div onclick="event.stopPropagation()" class="bg-white w-full md:w-[500px] h-[85vh] md:h-[600px] md:rounded-[2.5rem] rounded-t-[2.5rem] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300">
+            <!-- Image Top -->
+            <div class="h-[50%] relative">
+                <img id="dest-modal-img" src="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <button onclick="closeDestModal()" class="absolute top-5 right-5 bg-black/20 backdrop-blur-md p-2 rounded-full text-white border border-white/20">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+                <div class="absolute bottom-6 left-8 text-white">
+                    <h2 id="dest-modal-title" class="text-4xl font-extrabold mb-1">...</h2>
+                    <div class="flex items-center gap-2 text-rose-200 font-bold">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i> Top Rated Destination
+                    </div>
+                </div>
+            </div>
+            <!-- Content Bottom -->
+            <div class="h-[50%] p-8 flex flex-col justify-between bg-white">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">About this place</h3>
+                    <p id="dest-modal-desc" class="text-slate-500 leading-relaxed font-medium">...</p>
+                    <div class="flex gap-4 mt-6">
+                        <div class="bg-slate-50 px-4 py-3 rounded-2xl">
+                            <p class="text-xs text-slate-400 font-bold uppercase">Budget</p>
+                            <p id="dest-modal-price" class="font-bold text-slate-900">...</p>
+                        </div>
+                        <div class="bg-slate-50 px-4 py-3 rounded-2xl">
+                            <p class="text-xs text-slate-400 font-bold uppercase">Rating</p>
+                            <div class="flex items-center gap-1 font-bold text-slate-900">
+                                4.8 <i data-lucide="star" class="w-3 h-3 text-orange-500 fill-orange-500"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="selectDestinationFromModal()" class="w-full py-4 bg-black text-white rounded-2xl font-bold text-xl shadow-xl active:scale-95 transition-all flex justify-between px-8 items-center">
+                    <span>Plan Trip Here</span>
+                    <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DAY DETAILS MODAL ================= -->
+    <div id="day-modal" class="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center hidden animate-in fade-in" onclick="closeDayModal()">
+         <!-- Background Blur Image -->
+         <div id="day-modal-bg" class="absolute inset-0 -z-10 blur-xl opacity-60 bg-cover bg-center"></div>
+
+         <div onclick="event.stopPropagation()" class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] shadow-2xl border border-slate-100 relative animate-in slide-in-from-bottom-10">
+            <button onclick="closeDayModal()" class="absolute top-6 right-6 bg-slate-100 p-2 rounded-full z-10"><i data-lucide="x" class="w-6 h-6 text-slate-600"></i></button>
+            <div class="h-64 w-full relative">
+                <img id="day-modal-img" src="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-8 left-8 text-white">
+                    <h2 id="day-modal-title" class="text-3xl font-extrabold">...</h2>
+                </div>
+            </div>
+            <div class="p-8 space-y-6">
+                <div id="day-activities-container" class="space-y-6">
+                    <!-- Activities populated here -->
+                </div>
+                <button onclick="triggerEditFromDay()" class="w-full py-4 bg-black text-white rounded-2xl font-bold text-lg flex items-center justify-center gap-2">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i> Edit Day with AI
+                </button>
+            </div>
+         </div>
+    </div>
+
+    <!-- ================= CHAT WIDGET ================= -->
+    <!-- Chat Button -->
+    <button id="chat-btn" onclick="openChat()" class="fixed bottom-6 right-6 z-50 bg-black text-white p-4 rounded-full shadow-2xl flex items-center gap-2 pr-6 hidden">
+        <i data-lucide="message-square" class="w-6 h-6"></i><span class="font-bold">Chat</span>
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed inset-0 z-[100] bg-black/20 backdrop-blur-sm flex items-end justify-end sm:p-6 hidden" onclick="if(event.target === this) closeChat()">
+        <div class="bg-white w-full sm:w-[400px] h-[80vh] sm:h-[600px] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom" onclick="event.stopPropagation()">
+            <div class="bg-slate-900 p-4 flex justify-between items-center text-white">
+                <span class="font-bold text-lg">Trip Assistant</span>
+                <button onclick="closeChat()"><i data-lucide="minimize-2" class="w-5 h-5"></i></button>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+                <!-- Messages JS populated -->
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 flex gap-2">
+                <input type="text" id="chat-input" onkeypress="handleChatKey(event)" placeholder="Type..." class="flex-1 bg-slate-100 rounded-xl px-4 py-3 outline-none font-medium">
+                <button onclick="sendChatMessage()" class="bg-black text-white p-3 rounded-xl hover:bg-gray-900 transition-colors"><i data-lucide="send" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- INSPIRATION DESTINATIONS DATA ---
+        const destinations = {
+            'dest_1': {
+                id: 'dest_1',
+                title: 'Paris: Romance & Culture 🇫🇷',
+                subtitle: 'Romance + Culture',
+                description: 'Experience the magic of the City of Lights. From morning croissants in street cafés to sunset views from the Seine, this itinerary captures the essence of Parisian romance and history.',
+                image: 'https://loremflickr.com/400/300/eiffel,tower?lock=21',
+                days: '5 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Iconic Paris & River Views',
+                        activities: [
+                            { title: 'Eiffel Tower', description: 'Ascend the Iron Lady for breathtaking city views. Book tickets in advance!', image: 'https://loremflickr.com/400/300/eiffel,tower?lock=21' },
+                            { title: 'Seine River Cruise', description: 'See Paris\'s famous landmarks glide by from the water.', image: 'https://loremflickr.com/400/300/paris,river?lock=23' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Art, History & Gothic Splendor',
+                        activities: [
+                            { title: 'Louvre Museum', description: 'Home to the Mona Lisa and countless other masterpieces.', image: 'https://loremflickr.com/400/300/louvre,museum?lock=22' },
+                            { title: 'Notre-Dame Cathedral', description: 'Witness the resilience of this iconic cathedral.', image: 'https://loremflickr.com/400/300/notredame?lock=27' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Bohemian Charm & Showbiz',
+                        activities: [
+                            { title: 'Montmartre & Sacré-Cœur', description: 'Explore the artistic neighborhood with panoramic views.', image: 'https://loremflickr.com/400/300/montmartre,street?lock=25' },
+                            { title: 'Moulin Rouge', description: 'Experience the world-famous cabaret.', image: 'https://loremflickr.com/400/300/paris,fashion?lock=30' }
+                        ]
+                    }
+                ],
+                tips: ['Book museum passes in advance', 'Learn basic French phrases', 'Visit early morning for fewer crowds']
+            },
+            'dest_2': {
+                id: 'dest_2',
+                title: 'Udaipur: The City of Lakes 🇮🇳',
+                subtitle: 'Romance + Lakes',
+                description: 'The Venice of the East. Royal palaces reflecting in calm waters, narrow colorful streets, and rooftop dinners with palace views.',
+                image: 'https://unsplash.com/photos/t2x2R0ZpXpw/download?w=400',
+                days: '3 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'A Royal Welcome to the Lakes',
+                        activities: [
+                            { title: 'Boat Ride on Lake Pichola', description: 'A serene ride offering stunning views of City Palace.', image: 'https://unsplash.com/photos/t2x2R0ZpXpw/download?w=400' },
+                            { title: 'Sunset at Ambrai Ghat', description: 'Breathtaking sunset with palace views.', image: 'https://unsplash.com/photos/h9ExyJFrMcU/download?w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Palatial Heritage & Culture',
+                        activities: [
+                            { title: 'City Palace Tour', description: 'Explore sprawling complex of palaces and gardens.', image: 'https://unsplash.com/photos/I59xUfmYRzM/download?w=400' },
+                            { title: 'Cultural Show at Bagore-ki-Haveli', description: 'Experience vibrant Rajasthani folk dances.', image: 'https://loremflickr.com/400/300/rajasthan,folk?lock=106' }
+                        ]
+                    }
+                ],
+                tips: ['Book boat tickets online', 'Best photos at sunrise', 'Try local Dal Baati Churma']
+            },
+            'dest_3': {
+                id: 'dest_3',
+                title: 'Manali: Peaks & Pines 🏔️',
+                subtitle: 'Snow + Adventure',
+                description: 'Snow-capped peaks, pine forests, and adrenaline. From cafe hopping in Old Manali to skiing in Solang Valley.',
+                image: 'https://loremflickr.com/400/300/manali,snow?lock=6',
+                days: '4 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Arrival in the Mountains',
+                        activities: [
+                            { title: 'Mall Road Exploration', description: 'Stroll down the bustling heart of Manali.', image: 'https://images.unsplash.com/photo-1603613696237-49aa88a4c2a4?q=80&w=400' },
+                            { title: 'Local Himachali Dinner', description: 'Savor authentic Himachali thali.', image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Old Manali\'s Bohemian Charm',
+                        activities: [
+                            { title: 'Hadimba Temple', description: 'Ancient wooden temple in cedar forest.', image: 'https://loremflickr.com/400/300/manali,temple?lock=10' },
+                            { title: 'Café Hopping', description: 'Explore quirky cafes with mountain views.', image: 'https://images.unsplash.com/photo-1559394658-234b3b354635?q=80&w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'High-Altitude Adventure',
+                        activities: [
+                            { title: 'Solang Valley', description: 'Paragliding, zorbing, and skiing.', image: 'https://images.unsplash.com/photo-1597754892325-3565f877a257?q=80&w=400' },
+                            { title: 'Vashisht Hot Springs', description: 'Natural hot water springs.', image: 'https://images.unsplash.com/photo-1610642239989-11acd334a8ce?q=80&w=400' }
+                        ]
+                    }
+                ],
+                tips: ['Rent bikes for exploration', 'Carry warm layers', 'Book activities in advance']
+            },
+            'dest_4': {
+                id: 'dest_4',
+                title: 'Goa: Sun, Sand & Susegad 🌴',
+                subtitle: 'Beach + Nightlife',
+                description: 'Not just beaches, but a state of mind. Portuguese heritage, vibrant nightlife, and serene south Goa sunsets.',
+                image: 'https://unsplash.com/photos/IijeyJbmrec/download?w=400',
+                days: '5 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'North Goa Beach Vibe',
+                        activities: [
+                            { title: 'Baga & Calangute Beaches', description: 'Soak up the sun on famous beaches.', image: 'https://unsplash.com/photos/IijeyJbmrec/download?w=400' },
+                            { title: 'Tito\'s Lane Nightlife', description: 'Experience Goa\'s club culture.', image: 'https://loremflickr.com/400/300/goa,carnival?lock=209' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Portuguese Heritage',
+                        activities: [
+                            { title: 'Old Goa Churches', description: 'UNESCO World Heritage sites.', image: 'https://loremflickr.com/400/300/goa,church?lock=207' },
+                            { title: 'Fontainhas Walk', description: 'Colorful Latin Quarter streets.', image: 'https://unsplash.com/photos/6l6GY7sLzRQ/download?w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'South Goa Serenity',
+                        activities: [
+                            { title: 'Palolem Beach', description: 'Quieter, picturesque beaches.', image: 'https://unsplash.com/photos/5Z8gRPmXLS4/download?w=400' },
+                            { title: 'Silent Disco', description: 'Unique headphone party.', image: 'https://unsplash.com/photos/Ngp2bQ97HfA/download?w=400' }
+                        ]
+                    }
+                ],
+                tips: ['Rent a scooter', 'Try Goan Fish Curry', 'Visit in December for best weather']
+            },
+            'dest_5': {
+                id: 'dest_5',
+                title: 'Kashmir: Paradise on Earth 🍁',
+                subtitle: 'Heaven Vibe',
+                description: 'Chinar trees, shikara rides, and snow-dusted mountains. A landscape that looks like a painting.',
+                image: 'https://loremflickr.com/400/300/kashmir,lake?lock=16',
+                days: '6 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Arrival in Paradise',
+                        activities: [
+                            { title: 'Shikara Ride on Dal Lake', description: 'Quintessential Kashmir experience at sunset.', image: 'https://loremflickr.com/400/300/kashmir,lake?lock=16' },
+                            { title: 'Houseboat Stay', description: 'Sleep in a floating wooden palace.', image: 'https://loremflickr.com/400/300/kashmir,boat?lock=19' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Mughal Gardens',
+                        activities: [
+                            { title: 'Shalimar & Nishat Bagh', description: 'Beautiful terraced Mughal gardens.', image: 'https://loremflickr.com/400/300/tulip,garden?lock=25' },
+                            { title: 'Hazratbal Shrine', description: 'Pristine white marble shrine.', image: 'https://loremflickr.com/400/300/saffron,flower?lock=20' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Gulmarg\'s Snowy Peaks',
+                        activities: [
+                            { title: 'Gulmarg Gondola', description: 'Cable car ride with Himalayan views.', image: 'https://loremflickr.com/400/300/gulmarg,snow?lock=17' },
+                            { title: 'Apharwat Peak', description: 'Snow-capped peak views.', image: 'https://loremflickr.com/400/300/kashmir,winter?lock=23' }
+                        ]
+                    }
+                ],
+                tips: ['Book gondola tickets online', 'Carry warm clothes', 'Try Kahwa tea']
+            },
+            'dest_6': {
+                id: 'dest_6',
+                title: 'Santorini: The Blue Dome Dream 🇬🇷',
+                subtitle: 'White & Blue Fantasy',
+                description: 'Iconic caldera views, breathtaking sunsets in Oia, and volcanic wines.',
+                image: 'https://loremflickr.com/400/300/santorini,blue?lock=26',
+                days: '4 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Caldera Paradise',
+                        activities: [
+                            { title: 'Oia Sunset', description: 'World-famous sunset from cliffs.', image: 'https://loremflickr.com/400/300/santorini,sunset?lock=28' },
+                            { title: 'Caldera View Dinner', description: 'Dining on the edge of caldera.', image: 'https://loremflickr.com/400/300/santorini,food?lock=30' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Island Wine Tour',
+                        activities: [
+                            { title: 'Fira to Oia Hike', description: 'Scenic coastal walk.', image: 'https://loremflickr.com/400/300/santorini,white?lock=27' },
+                            { title: 'Wine Tasting', description: 'Unique volcanic wines.', image: 'https://loremflickr.com/400/300/santorini,wine?lock=32' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Volcano & Beaches',
+                        activities: [
+                            { title: 'Volcano Tour', description: 'Hike dormant volcano.', image: 'https://loremflickr.com/400/300/aegean,sea?lock=35' },
+                            { title: 'Red & Black Beaches', description: 'Unique volcanic beaches.', image: 'https://loremflickr.com/400/300/kamari,beach?lock=33' }
+                        ]
+                    }
+                ],
+                tips: ['Book hotels 9 months ahead', 'Arrive 2 hours before sunset', 'Rent an ATV']
+            },
+            'dest_7': {
+                id: 'dest_7',
+                title: 'Dubai: Future & Luxury 🇦🇪',
+                subtitle: 'Luxury + Future',
+                description: 'The tallest buildings, the biggest malls, and desert safaris.',
+                image: 'https://loremflickr.com/400/300/burjkhalifa?lock=31',
+                days: '5 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Modern Marvels',
+                        activities: [
+                            { title: 'Burj Khalifa', description: 'World\'s tallest building views.', image: 'https://loremflickr.com/400/300/burjkhalifa?lock=31' },
+                            { title: 'Dubai Fountain Show', description: 'Spectacular water show.', image: 'https://loremflickr.com/400/300/dubai,fountain?lock=38' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Desert Adventure',
+                        activities: [
+                            { title: 'Dubai Frame', description: 'Views of old and new Dubai.', image: 'https://loremflickr.com/400/300/dubai,architecture?lock=32' },
+                            { title: 'Desert Safari', description: 'Dune bashing and BBQ dinner.', image: 'https://loremflickr.com/400/300/dubai,desert?lock=34' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Old Dubai Culture',
+                        activities: [
+                            { title: 'Gold & Spice Souks', description: 'Traditional markets.', image: 'https://loremflickr.com/400/300/gold,souk?lock=35' },
+                            { title: 'Abra Ride', description: 'Traditional boat on creek.', image: 'https://loremflickr.com/400/300/dubai,luxury?lock=40' }
+                        ]
+                    }
+                ],
+                tips: ['Get Nol Card for metro', 'Dress modestly', 'Book attractions online']
+            },
+            'dest_8': {
+                id: 'dest_8',
+                title: 'New York City: The Empire State 🇺🇸',
+                subtitle: 'World Capital Vibe',
+                description: 'Concrete jungle where dreams are made. Skyscrapers, Broadway, and pizza.',
+                image: 'https://loremflickr.com/400/300/times,square?lock=36',
+                days: '6 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Midtown Magic',
+                        activities: [
+                            { title: 'Times Square', description: 'Dazzling lights and energy.', image: 'https://images.unsplash.com/photo-1496442226666-8d4a0e62e6e9?q=80&w=400' },
+                            { title: 'Top of the Rock', description: 'Panoramic city views.', image: 'https://images.unsplash.com/photo-1545450660-33d265f45299?q=80&w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Art & Central Park',
+                        activities: [
+                            { title: 'The Met Museum', description: 'World\'s finest art collection.', image: 'https://images.unsplash.com/photo-1586892493217-2524a2408a38?q=80&w=400' },
+                            { title: 'Central Park Bike Tour', description: 'Green oasis in Manhattan.', image: 'https://images.unsplash.com/photo-1500916434205-0c864c81d40e?q=80&w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Statue & Brooklyn Bridge',
+                        activities: [
+                            { title: 'Statue of Liberty', description: 'Iconic American symbol.', image: 'https://images.unsplash.com/photo-1503516442593-4e0a28616186?q=80&w=400' },
+                            { title: 'Brooklyn Bridge Walk', description: 'Historic bridge crossing.', image: 'https://images.unsplash.com/photo-1524250502761-5ac945e200f4?q=80&w=400' }
+                        ]
+                    }
+                ],
+                tips: ['Get 7-day MetroCard', 'Try NY pizza', 'TKTS for Broadway tickets']
+            },
+            'dest_9': {
+                id: 'dest_9',
+                title: 'Rome: The Eternal City 🇮🇹',
+                subtitle: 'History Overload',
+                description: 'Walking through Rome is like walking through a museum. Colosseum, Vatican, and pasta.',
+                image: 'https://unsplash.com/photos/ckotRXopwRM/download?w=400',
+                days: '4 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Ancient Rome',
+                        activities: [
+                            { title: 'Colosseum', description: 'Iconic gladiator amphitheater.', image: 'https://unsplash.com/photos/ckotRXopwRM/download?w=400' },
+                            { title: 'Roman Forum', description: 'Ancient city center ruins.', image: 'https://unsplash.com/photos/xCu9euRg3d8/download?w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Vatican City',
+                        activities: [
+                            { title: 'Vatican Museums', description: 'Sistine Chapel masterpiece.', image: 'https://loremflickr.com/400/300/piazza,navona?lock=309' },
+                            { title: 'St. Peter\'s Basilica', description: 'Largest church in world.', image: 'https://unsplash.com/photos/HI5c2A-LOqs/download?w=400' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Baroque Rome',
+                        activities: [
+                            { title: 'Trevi Fountain', description: 'Throw a coin, make a wish.', image: 'https://unsplash.com/photos/iek_zWEB0Fw/download?w=400' },
+                            { title: 'Pantheon', description: 'Ancient architectural marvel.', image: 'https://unsplash.com/photos/-0gBnnMdQPw/download?w=400' }
+                        ]
+                    }
+                ],
+                tips: ['Book tickets months ahead', 'Cover shoulders in churches', 'Try Carbonara']
+            },
+            'dest_10': {
+                id: 'dest_10',
+                title: 'Swiss Alps: Alpine Dreams 🇨🇭',
+                subtitle: 'Fairytale Views',
+                description: 'Green meadows, cowbells, snowy peaks and chocolate trains.',
+                image: 'https://loremflickr.com/400/300/matterhorn?lock=46',
+                days: '5 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Interlaken Base',
+                        activities: [
+                            { title: 'Harder Kulm Viewpoint', description: 'Panoramic lake and mountain views.', image: 'https://loremflickr.com/400/300/zurich,street?lock=52' },
+                            { title: 'Town Walk', description: 'Charming Swiss town.', image: 'https://loremflickr.com/400/300/swiss,lake?lock=54' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Top of Europe',
+                        activities: [
+                            { title: 'Jungfraujoch Train', description: 'Highest railway station in Europe.', image: 'https://loremflickr.com/400/300/swiss,train?lock=48' },
+                            { title: 'Aletsch Glacier', description: 'Longest glacier in Alps.', image: 'https://loremflickr.com/400/300/waterfall,switzerland?lock=50' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Valley of Waterfalls',
+                        activities: [
+                            { title: 'Lauterbrunnen Falls', description: '72 waterfalls valley.', image: 'https://loremflickr.com/400/300/swiss,cows?lock=47' },
+                            { title: 'Grindelwald Village', description: 'Alpine village charm.', image: 'https://loremflickr.com/400/300/chalet,flowers?lock=49' }
+                        ]
+                    }
+                ],
+                tips: ['Get Swiss Travel Pass', 'Try cheese fondue', 'Check mountain webcams']
+            },
+            'dest_11': {
+                id: 'dest_11',
+                title: 'Banff: Canadian Rockies 🇨🇦',
+                subtitle: 'Unreal Lakes',
+                description: 'Turquoise lakes that look photoshopped and rugged mountains.',
+                image: 'https://loremflickr.com/400/300/morainelake?lock=51',
+                days: '4 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1',
+                        title: 'Banff Town',
+                        activities: [
+                            { title: 'Banff Gondola', description: '360-degree Rockies views.', image: 'https://loremflickr.com/400/300/banff,gondola?lock=56' },
+                            { title: 'Banff Avenue', description: 'Mountain town shopping.', image: 'https://loremflickr.com/400/300/banff,hike?lock=55' }
+                        ]
+                    },
+                    {
+                        day: 'Day 2',
+                        title: 'Turquoise Lakes',
+                        activities: [
+                            { title: 'Lake Louise', description: 'Iconic turquoise glacier lake.', image: 'https://loremflickr.com/400/300/lakelouise?lock=52' },
+                            { title: 'Moraine Lake', description: 'Valley of Ten Peaks view.', image: 'https://loremflickr.com/400/300/morainelake?lock=51' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Icefields Parkway',
+                        activities: [
+                            { title: 'Peyto Lake', description: 'Wolf-shaped turquoise lake.', image: 'https://loremflickr.com/400/300/peyto,lake?lock=58' },
+                            { title: 'Athabasca Glacier', description: '10,000-year-old glacier.', image: 'https://loremflickr.com/400/300/banff,winter?lock=60' }
+                        ]
+                    }
+                ],
+                tips: ['Take shuttle to Moraine', 'Book 6-12 months ahead', 'Carry bear spray']
+            },
+            'dest_12': {
+                id: 'dest_12',
+                title: 'Patagonia: Wild & Cinematic 🇨🇱🇦🇷',
+                subtitle: 'Wild & Cinematic',
+                description: 'Dramatic granite peaks, glaciers, and wind-swept steppes.',
+                image: 'https://loremflickr.com/400/300/fitzroy,mountain?lock=56',
+                days: '7 Days',
+                itinerary: [
+                    {
+                        day: 'Day 1-2',
+                        title: 'Journey to Towers',
+                        activities: [
+                            { title: 'Puerto Natales', description: 'Gateway town preparation.', image: 'https://loremflickr.com/400/300/torresdelpaine?lock=58' },
+                            { title: 'Trek to Refugio', description: 'Begin the famous W trek.', image: 'https://loremflickr.com/400/300/fitzroy,mountain?lock=56' }
+                        ]
+                    },
+                    {
+                        day: 'Day 3',
+                        title: 'Granite Towers Sunrise',
+                        activities: [
+                            { title: 'Base Las Torres', description: 'Iconic towers at sunrise.', image: 'https://loremflickr.com/400/300/ushuaia?lock=63' },
+                            { title: 'Laguna Azul', description: 'Blue lake reflections.', image: 'https://loremflickr.com/400/300/patagonia,lake?lock=64' }
+                        ]
+                    },
+                    {
+                        day: 'Day 4',
+                        title: 'French Valley',
+                        activities: [
+                            { title: 'Lake Pehoé Crossing', description: 'Turquoise lake catamaran.', image: 'https://loremflickr.com/400/300/patagonia,camping?lock=61' },
+                            { title: 'French Valley Hike', description: 'Surrounded by glaciers.', image: 'https://loremflickr.com/400/300/gaucho,horse?lock=65' }
+                        ]
+                    },
+                    {
+                        day: 'Day 5',
+                        title: 'Grey Glacier',
+                        activities: [
+                            { title: 'Glacier Viewpoint', description: 'Massive blue glacier.', image: 'https://loremflickr.com/400/300/glacier,patagonia?lock=57' },
+                            { title: 'Ice Hiking', description: 'Walk on ancient ice.', image: 'https://loremflickr.com/400/300/marblecaves?lock=60' }
+                        ]
+                    }
+                ],
+                tips: ['Book refugios 9-12 months ahead', 'Pack for all seasons', 'Carry cash']
+            }
+        };
+
+        // --- BACK BUTTON STATE MANAGEMENT ---
+        let lastBackTime = 0;
+        
+        // --- CONFIG ---
+        const apiKey = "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"; // Groq API Key
+        
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyArh2G1_lUF8i_5XTIycJU-U_VYE1V24fY",
+            authDomain: "true-trips-original.firebaseapp.com",
+            projectId: "true-trips-original",
+            storageBucket: "true-trips-original.firebasestorage.app",
+            messagingSenderId: "19368998019",
+            appId: "1:19368998019:web:91e74fb0448032aebe17b6",
+            measurementId: "G-DN9ZSDG64Q"
+        };
+        
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        
+        // --- STATE VARIABLES ---
+        let view = 'home';
+        let itineraryData = null;
+        let selectedDest = null;
+        let selectedDay = null;
+        let editingDayIndex = null;
+        let budgetChartInstance = null;
+        let chatMessages = [
+            { sender: 'ai', text: 'Hi! Main True Trip AI hoon. Plan mein kuch change chahiye?' }
+        ];
+
+        // --- THEME & IMAGE HELPERS (PICSUM) ---
+        const getThemeImage = (theme, seedOffset = 0) => {
+            // Using Picsum.photos for all images
+            const seed = `${theme || 'travel'}${seedOffset}`;
+            return `https://picsum.photos/seed/${seed}/800/600`;
+        };
+
+        const popularDestinations = [
+            "Goa", "Manali", "Kerala", "Jaipur", "Udaipur", "Rishikesh", 
+            "Pondicherry", "Coorg", "Ladakh", "Varanasi", "Sikkim", "Ooty",
+            "Darjeeling", "Jaisalmer", "Hampi", "Munnar", "Shimla", "Nainital"
+        ].map((name, index) => ({
+            name,
+            price: `₹${Math.floor(Math.random() * 20) + 5}k+`,
+            desc: "Popular tourist spot",
+            img: `https://picsum.photos/seed/${name}${index}/600/800`
+        }));
+
+        // --- INIT ---
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            renderDestinations();
+            
+            // Scroll Handler for Navbar
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.style.backdropFilter = "blur(12px)";
+                    nav.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                    nav.style.backdropFilter = "blur(12px)";
+                    nav.style.backgroundColor = "rgba(255, 255, 255, 0.1)";
+                    nav.classList.add('bg-white/10', 'backdrop-blur-lg', 'border-white/10', 'shadow-sm');
+                    nav.classList.remove('bg-transparent', 'border-transparent');
+                } else {
+                    nav.classList.remove('bg-white/10', 'backdrop-blur-lg', 'border-white/10', 'shadow-sm');
+                    nav.style.backdropFilter = "blur(0px)";
+                    nav.style.backgroundColor = "transparent";
+                    nav.style.backdropFilter = "blur(0px)";
+                    nav.style.backgroundColor = "transparent";
+                    nav.classList.add('bg-transparent', 'border-transparent');
+                }
+            });
+        });
+
+        // --- RENDER FUNCTIONS ---
+        function renderDestinations() {
+            const grid = document.getElementById('card-grid');
+            const placesData = [
+                { id: "dest_1", title: "Paris", subtitle: "Romance & Culture", image: "https://loremflickr.com/400/300/eiffel,tower?lock=21", days: "5 Days" },
+                { id: "dest_2", title: "Udaipur", subtitle: "City of Lakes", image: "https://unsplash.com/photos/t2x2R0ZpXpw/download?w=400", days: "3 Days" },
+                { id: "dest_3", title: "Manali", subtitle: "Peaks & Pines", image: "https://loremflickr.com/400/300/manali,snow?lock=6", days: "4 Days" },
+                { id: "dest_4", title: "Goa", subtitle: "Sun, Sand & Susegad", image: "https://unsplash.com/photos/IijeyJbmrec/download?w=400", days: "5 Days" },
+                { id: "dest_5", title: "Kashmir", subtitle: "Paradise on Earth", image: "https://loremflickr.com/400/300/kashmir,lake?lock=16", days: "6 Days" },
+                { id: "dest_6", title: "Santorini", subtitle: "The Blue Dome Dream", image: "https://loremflickr.com/400/300/santorini,blue?lock=26", days: "4 Days" },
+                { id: "dest_7", title: "Dubai", subtitle: "Future & Luxury", image: "https://loremflickr.com/400/300/burjkhalifa?lock=31", days: "5 Days" },
+                { id: "dest_8", title: "New York", subtitle: "The Empire State", image: "https://loremflickr.com/400/300/times,square?lock=36", days: "6 Days" },
+                { id: "dest_9", title: "Rome", subtitle: "The Eternal City", image: "https://unsplash.com/photos/ckotRXopwRM/download?w=400", days: "4 Days" },
+                { id: "dest_10", title: "Swiss Alps", subtitle: "Alpine Dreams", image: "https://loremflickr.com/400/300/matterhorn?lock=46", days: "5 Days" },
+                { id: "dest_11", title: "Banff", subtitle: "Canadian Rockies", image: "https://loremflickr.com/400/300/morainelake?lock=51", days: "4 Days" },
+                { id: "dest_12", title: "Patagonia", subtitle: "Wild & Cinematic", image: "https://loremflickr.com/400/300/fitzroy,mountain?lock=56", days: "7 Days" }
+            ];
+            
+            grid.innerHTML = placesData.map(place => `
+                <li class="relative group">
+                    <div class="flex flex-1 flex-col gap-3">
+                        <div class="group relative aspect-portrait overflow-hidden rounded-2xl bg-gray-100 cursor-pointer transition-transform duration-500 hover:scale-[1.02] shadow-sm hover:shadow-xl img-loading" onclick="openDestinationDetail('${place.id}')">
+                            <div class="absolute inset-0">
+                                <img src="${place.image}" alt="${place.title}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" onload="this.parentElement.parentElement.classList.remove('img-loading'); this.parentElement.parentElement.classList.add('img-loaded');">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                            </div>
+                            
+                            <!-- Days Badge -->
+                            <div class="absolute bottom-3 left-3 z-20 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-xs font-medium text-white shadow-lg">
+                                ${place.days}
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col gap-1 px-2">
+                            <h3 class="font-semibold text-gray-900 text-lg leading-tight">${place.title}</h3>
+                            <p class="text-gray-600 text-sm">${place.subtitle}</p>
+                        </div>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Open Destination Detail View
+        function openDestinationDetail(destinationId) {
+            const destination = destinations[destinationId];
+            if (!destination) {
+                console.error('Destination not found:', destinationId);
+                return;
+            }
+
+            // Create destination detail modal
+            const modal = document.createElement('div');
+            modal.id = 'destination-detail-modal';
+            modal.className = 'fixed inset-0 z-[60] overflow-y-auto bg-gray-50';
+            modal.style.overscrollBehavior = 'contain';
+            
+            modal.innerHTML = `
+                <!-- Hero Image -->
+                <div class="fixed top-0 left-0 w-full h-[60vh] z-0 img-loading">
+                    <img src="${destination.image}" alt="${destination.title}" class="w-full h-full object-cover" onload="this.parentElement.classList.remove('img-loading'); this.parentElement.classList.add('img-loaded');">
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-gray-50/30 to-gray-50"></div>
+                    
+                    <!-- Close Button -->
+                    <button onclick="closeDestinationDetail()" class="absolute top-6 left-6 z-50 p-3 bg-white/90 backdrop-blur-xl border border-gray-200 rounded-full text-gray-900 hover:bg-white transition group shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:-translate-x-1 transition-transform">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Content -->
+                <div class="relative z-10 mt-[40vh] bg-gray-50 rounded-t-[3rem] border-t border-gray-200 shadow-[0_-20px_60px_rgba(0,0,0,0.1)] min-h-screen">
+                    <!-- Decorative top pill -->
+                    <div class="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-1.5 rounded-full bg-gray-300"></div>
+                    
+                    <div class="container mx-auto max-w-5xl px-6 py-12">
+                        <!-- Header -->
+                        <div class="mb-12">
+                            <div class="inline-block px-3 py-1 mb-4 rounded-full border border-black/30 bg-black/10 text-black text-xs font-bold uppercase tracking-wider">
+                                ${destination.subtitle}
+                            </div>
+                            <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-gray-900 leading-tight">${destination.title}</h1>
+                            <p class="text-gray-700 leading-relaxed text-lg md:text-xl font-light max-w-3xl mb-8">${destination.description}</p>
+                            
+                            <div class="flex flex-wrap gap-4">
+                                <div class="px-5 py-3 rounded-xl bg-white border border-gray-200 shadow-sm flex items-center gap-3 hover:shadow-md transition-shadow">
+                                    <div class="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-black">
+                                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Duration</span>
+                                        <span class="text-gray-900 font-semibold">${destination.days}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tips Section -->
+                        ${destination.tips && destination.tips.length > 0 ? `
+                        <div class="mb-16 bg-gradient-to-r from-gray-100 to-transparent border-l-4 border-black p-6 rounded-r-xl shadow-sm">
+                            <h3 class="text-black font-bold mb-3 uppercase tracking-wider text-sm">Smart Tips</h3>
+                            <div class="grid md:grid-cols-2 gap-x-8 gap-y-2">
+                                ${destination.tips.map(tip => `
+                                    <div class="flex items-start gap-2 text-gray-700 text-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-black mt-0.5 shrink-0">
+                                            <path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>
+                                        </svg>
+                                        ${tip}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Itinerary Timeline -->
+                        <h2 class="text-2xl font-bold text-gray-900 mb-8 border-b border-gray-200 pb-4">Day by Day</h2>
+                        <div class="relative border-l border-gray-300 ml-3 md:ml-6 space-y-12 pb-10">
+                            ${destination.itinerary.map((day, i) => `
+                                <div class="relative pl-8 md:pl-12">
+                                    <div class="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-black ring-4 ring-gray-50"></div>
+                                    
+                                    <div class="mb-6">
+                                        <span class="text-gray-500 text-sm font-mono mb-1 block uppercase">${day.day}</span>
+                                        <h2 class="text-xl font-bold text-gray-900">${day.title}</h2>
+                                    </div>
+
+                                    <div class="space-y-6">
+                                        ${day.activities.map((activity, j) => `
+                                            <div class="group cursor-pointer overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-2xl transition-all duration-300">
+                                                <div class="relative h-64 md:h-72 overflow-hidden img-loading">
+                                                    <img src="${activity.image}" alt="${activity.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onload="this.parentElement.classList.remove('img-loading'); this.parentElement.classList.add('img-loaded');">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                                                    <div class="absolute bottom-4 left-4 right-4">
+                                                        <h3 class="font-bold text-white text-xl md:text-2xl mb-2 drop-shadow-lg">${activity.title}</h3>
+                                                    </div>
+                                                </div>
+                                                <div class="p-6">
+                                                    <p class="text-base text-gray-700 leading-relaxed">${activity.description}</p>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Destination Detail Modal
+        function closeDestinationDetail() {
+            const modal = document.getElementById('destination-detail-modal');
+            if (modal) {
+                modal.remove();
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // --- NAVIGATION ---
+        function switchView(viewName) {
+            view = viewName;
+            
+            // Push state to history when changing views
+            if (viewName === 'itinerary') {
+                window.history.pushState({ screen: 'itinerary' }, '', location.href);
+            } else if (viewName === 'booking') {
+                window.history.pushState({ screen: 'booking' }, '', location.href);
+            }
+            
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('itinerary-view').classList.add('hidden');
+            document.getElementById('booking-view').classList.add('hidden');
+            document.getElementById('chat-btn').classList.add('hidden');
+
+            if (viewName === 'home') {
+                document.getElementById('home-view').classList.remove('hidden');
+                document.getElementById('navbar').classList.remove('hidden');
+            } else if (viewName === 'itinerary') {
+                document.getElementById('itinerary-view').classList.remove('hidden');
+                document.getElementById('navbar').classList.add('hidden');
+                document.getElementById('chat-btn').classList.remove('hidden');
+            } else if (viewName === 'booking') {
+                document.getElementById('booking-view').classList.remove('hidden');
+                document.getElementById('navbar').classList.add('hidden');
+            }
+            window.scrollTo(0,0);
+        }
+        
+        function goBackToChat() {
+            // Close itinerary overlay and return to home view
+            const itineraryView = document.getElementById('itinerary-view');
+            const homeView = document.getElementById('home-view');
+            const navbar = document.getElementById('navbar');
+            
+            if (itineraryView && !itineraryView.classList.contains('hidden')) {
+                // If itinerary is open, close it and show home view
+                itineraryView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                navbar.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            } else {
+                // If already on home view, navigate to index.html
+                window.location.href = 'index.html#chat';
+            }
+        }
+
+        // --- DESTINATION MODAL ---
+        function openDestModal(dest) {
+            selectedDest = dest;
+            
+            // Push state to history
+            window.history.pushState({ modal: 'destination' }, '', location.href);
+            
+            document.getElementById('dest-modal-img').src = dest.img;
+            document.getElementById('dest-modal-bg').style.backgroundImage = `url('${dest.img}')`;
+            document.getElementById('dest-modal-title').innerText = dest.name;
+            document.getElementById('dest-modal-price').innerText = dest.price;
+            document.getElementById('dest-modal-desc').innerText = `Experience the magic of ${dest.name}. Known for popular tourist spots, this place offers an unforgettable journey. Perfect for your next trip.`;
+            document.getElementById('dest-modal').classList.remove('hidden');
+        }
+
+        function closeDestModal() {
+            document.getElementById('dest-modal').classList.add('hidden');
+            selectedDest = null;
+        }
+
+        function selectDestinationFromModal() {
+            if (selectedDest) {
+                document.getElementById('inp-destination').value = selectedDest.name;
+                closeDestModal();
+                document.getElementById('planning-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // --- AI GENERATION ---
+        async function generateItinerary() {
+            const dest = document.getElementById('inp-destination').value;
+            const budget = document.getElementById('inp-budget').value;
+            const travelers = document.getElementById('inp-travelers').value;
+            const days = document.getElementById('inp-days').value;
+            const type = document.getElementById('inp-type').value;
+
+            if (!dest) {
+                document.getElementById('error-msg').innerText = "Please enter a destination.";
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('error-msg').classList.add('hidden');
+
+            // Loading state
+            document.getElementById('btn-text').innerText = "PLANNING...";
+            document.getElementById('btn-loader').classList.remove('hidden');
+            document.getElementById('btn-generate').disabled = true;
+
+            const systemInstruction = `You are a professional Indian Travel Planner. Create DETAILED 7-DAY itinerary. Output ONLY valid JSON.
+
+### CRITICAL Requirements:
+1. ALWAYS create exactly 7 days of itinerary regardless of user input
+2. Each activity MUST have 4-5 sentences minimum with exact details
+3. Include coordinates (lat, lng) for map pins
+4. Add historical/cultural facts about each place
+
+### Activity Description Format (MANDATORY):
+MORNING (6:00 AM - 12:00 PM)
+Start at [Place Name] around [Time], entry fee ₹[X], spend [duration] exploring [what to see]. [Why special/historical fact]. Then head to [Next Place] ([travel time] away), entry ₹[Y], [what to do]. Travel time between locations is [duration] by [transport], costing ₹[Z].
+
+AFTERNOON (12:00 PM - 5:00 PM)
+Grab lunch at [Restaurant Name] at [Location], try [dishes] for ₹[price] per person. Post lunch, visit [Place] ([time] away), entry ₹[X], [activities]. Then [next activity]. Travel cost ₹[Z].
+
+EVENING (5:00 PM - 10:00 PM)
+Watch sunset at [Place] ([time] away), entry ₹[X], [what to do]. Then [dinner/evening activity]. Travel cost ₹[Z].
+
+### JSON Schema:
+{
+  "destination": "City Name",
+  "totalDays": "7 Days",
+  "idealFor": "Group Type",
+  "budgetRange": "₹X - ₹Y",
+  "bestMonth": "Month (weather)",
+  "coordinates": {"lat": 0.0, "lng": 0.0},
+  "itinerary": [{
+    "day": 1,
+    "title": "Day Theme",
+    "activities": [
+      { 
+        "time": "MORNING (6:00 AM - 12:00 PM)", 
+        "desc": "Ultra detailed description as shown above",
+        "places": [{"name": "Place", "lat": 0.0, "lng": 0.0, "fact": "Historical fact"}]
+      }
+    ],
+    "costEstimate": "₹X-Y (Entry ₹A, Food ₹B, Transport ₹C)",
+    "travelDist": "~X km",
+    "tip": "Insider hack",
+    "theme": "fort/beach/temple/etc"
+  }],
+  "stay": { "area": "Name", "reason": "Why", "cost": "₹/night" },
+  "food": { "mustTry": "Dishes", "spot": "Restaurants", "budget": "₹", "type": "Veg/Non-veg" },
+  "budgetBreakdown": { "stay": 40, "food": 30, "transport": 10, "activities": 20 },
+  "safetyTip": "Safety info"
+}`;
+
+            const userPrompt = `Details: Destination: ${dest}, Days: ${days}, Budget: ${budget}, Travelers: ${travelers}, Type: ${type}.`;
+
+            try {
+                let itineraryText = null;
+                
+                // Try Groq API first
+                try {
+                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'llama-3.3-70b-versatile',
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: systemInstruction
+                                },
+                                {
+                                    role: 'user',
+                                    content: userPrompt
+                                }
+                            ],
+                            response_format: { type: "json_object" },
+                            temperature: 0.7,
+                            max_tokens: 4000
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.error) throw new Error(data.error.message || "API Error");
+
+                    itineraryText = data.choices?.[0]?.message?.content;
+                    if (!itineraryText) throw new Error("No response from Groq");
+                    
+                } catch (groqError) {
+                    console.error('Groq API Error:', groqError);
+                    throw groqError;
+                }
+                
+                if (!itineraryText) throw new Error("No response from Groq AI");
+                
+                console.log('Raw AI Response:', itineraryText);
+                itineraryData = JSON.parse(itineraryText);
+                console.log('Parsed Itinerary Data:', itineraryData);
+                
+                // Save to history
+                saveItineraryToHistory(itineraryData);
+                
+                renderItineraryView();
+                switchView('itinerary');
+
+            } catch (error) {
+                console.error('Full Error:', error);
+                const errorMsg = error.message || error.toString();
+                document.getElementById('error-msg').innerText = errorMsg.includes('API') ? errorMsg : "Kuch gadbad ho gayi! " + errorMsg;
+                document.getElementById('error-msg').classList.remove('hidden');
+            } finally {
+                document.getElementById('btn-text').innerText = "MAKE MY PLAN";
+                document.getElementById('btn-loader').classList.add('hidden');
+                document.getElementById('btn-generate').disabled = false;
+            }
+        }
+
+        // --- RENDER ITINERARY VIEW ---
+        function renderItineraryView() {
+            if(!itineraryData) return;
+
+            // Use the premium rendering function
+            renderPremiumItineraryView();
+        }
+
+        // --- CHART.JS FUNCTION ---
+        function renderBudgetChart(breakdown) {
+            const ctx = document.getElementById('budgetChart');
+            
+            // Destroy previous instance if exists
+            if (budgetChartInstance) {
+                budgetChartInstance.destroy();
+            }
+
+            // Defaults if API misses data
+            const data = breakdown || { stay: 40, food: 30, transport: 10, activities: 20 };
+            
+            budgetChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stay', 'Food', 'Transport', 'Activities'],
+                    datasets: [{
+                        label: 'Budget %',
+                        data: [data.stay, data.food, data.transport, data.activities],
+                        backgroundColor: [
+                            '#000000', // Stay - Black
+                            '#f43f5e', // Food - Rose-500
+                            '#94a3b8', // Transport - Slate-400
+                            '#cbd5e1'  // Activities - Slate-300
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 15,
+                            cornerRadius: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+        // --- DAY DETAIL MODAL ---
+        function openDayModal(index) {
+            const day = itineraryData.itinerary[index];
+            selectedDay = { ...day, index: index };
+            const img = getThemeImage(day.theme, index);
+
+            // Push state to history
+            window.history.pushState({ modal: 'day' }, '', location.href);
+
+            document.getElementById('day-modal-title').innerText = day.title;
+            document.getElementById('day-modal-img').src = img;
+            document.getElementById('day-modal-bg').style.backgroundImage = `url('${img}')`;
+
+            const actsContainer = document.getElementById('day-activities-container');
+            actsContainer.innerHTML = day.activities.map(act => `
+                <div>
+                    <h4 class="font-bold text-slate-400 uppercase text-sm mb-1">${act.time}</h4>
+                    <p class="text-lg font-medium text-slate-800">${act.desc}</p>
+                </div>
+            `).join('');
+            
+            document.getElementById('day-modal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            document.getElementById('day-modal').classList.add('hidden');
+            selectedDay = null;
+        }
+
+        function triggerEditFromDay() {
+            if (selectedDay) {
+                const dayIdx = selectedDay.index;
+                closeDayModal();
+                openChat(dayIdx);
+            }
+        }
+
+        // --- CHAT LOGIC ---
+        function openChat(dayIndex = null) {
+            editingDayIndex = dayIndex;
+            
+            // Push state to history
+            window.history.pushState({ modal: 'chat' }, '', location.href);
+            
+            document.getElementById('chat-modal').classList.remove('hidden');
+            
+            // Add initial context message
+            if (dayIndex !== null) {
+                const dayNum = itineraryData.itinerary[dayIndex].day;
+                addMessage('ai', `Day ${dayNum} mein kya change karna hai? (Ex: "Add lunch at X", "Remove morning activity")`);
+            } else if (chatMessages.length === 1) {
+                // If only init message exists
+                // render existing messages first
+            }
+            renderChatMessages();
+        }
+
+        function closeChat() {
+            document.getElementById('chat-modal').classList.add('hidden');
+            editingDayIndex = null;
+        }
+
+        function addMessage(sender, text) {
+            chatMessages.push({ sender, text });
+            renderChatMessages();
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = chatMessages.map(msg => `
+                <div class="flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] p-3 rounded-2xl text-base font-medium ${msg.sender === 'user' ? 'bg-black text-white' : 'bg-white border border-slate-200'}">
+                        ${msg.text}
+                    </div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage('user', text);
+            input.value = '';
+
+            // LOGIC FOR EDITING
+            if (editingDayIndex !== null) {
+                // Simulate AI Update
+                const dayNum = itineraryData.itinerary[editingDayIndex].day;
+                
+                // Update local data
+                itineraryData.itinerary[editingDayIndex].activities.push({
+                    time: "Update",
+                    desc: text + " (Updated by you)"
+                });
+
+                setTimeout(() => {
+                    addMessage('ai', `Done! Maine Day ${dayNum} mein "${text}" add kar diya hai.`);
+                    editingDayIndex = null;
+                    // Re-render itinerary to show changes
+                    renderItineraryView();
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    addMessage('ai', 'Maine note kar liya hai! Main isse update kar dunga.');
+                }, 1000);
+            }
+        }
+
+        // --- BOOKING LOGIC ---
+        function handleBooking(e) {
+            e.preventDefault();
+            const form = document.getElementById('booking-form');
+            const success = document.getElementById('booking-success');
+            
+            form.classList.add('hidden');
+            success.classList.remove('hidden');
+            
+            setTimeout(() => {
+                // Reset
+                form.reset();
+                form.classList.remove('hidden');
+                success.classList.add('hidden');
+                switchView('itinerary');
+            }, 3000);
+        }
+
+        function handleBackTour() {
+
+            // 1️⃣ Chat modal
+            if (!document.getElementById('chat-modal').classList.contains('hidden')) {
+                closeChat();
+                history.pushState(null, '', location.href);
+                return;
+            }
+
+            // 2️⃣ Day modal
+            if (!document.getElementById('day-modal').classList.contains('hidden')) {
+                closeDayModal();
+                history.pushState(null, '', location.href);
+                return;
+            }
+
+            // 3️⃣ Destination modal
+            if (!document.getElementById('dest-modal').classList.contains('hidden')) {
+                closeDestModal();
+                history.pushState(null, '', location.href);
+                return;
+            }
+
+            // 4️⃣ Booking view
+            if (view === 'booking') {
+                switchView('itinerary');
+                history.pushState(null, '', location.href);
+                return;
+            }
+
+            // 5️⃣ Itinerary view
+            if (view === 'itinerary') {
+                switchView('home');
+                history.pushState(null, '', location.href);
+                return;
+            }
+
+            // 6️⃣ EXIT (Navigate directly to chat)
+            window.location.href = 'index.html#chat';
+        }
+
+        // Initialize back button history state
+        history.pushState(null, '', location.href);
+
+        // Listen for browser back button
+        window.addEventListener('popstate', handleBackTour);
+        
+        // Check if destination is passed via URL hash (from index.html card)
+        function checkUrlForDestination() {
+            const hash = window.location.hash;
+            if (hash && hash.includes('destination=')) {
+                const destinationParam = hash.split('destination=')[1];
+                const destination = decodeURIComponent(destinationParam);
+                
+                // Pre-fill the destination input
+                const destinationInput = document.getElementById('inp-destination');
+                if (destinationInput) {
+                    destinationInput.value = destination;
+                    
+                    // Optional: Auto-scroll to form
+                    const planningForm = document.getElementById('planning-form');
+                    if (planningForm) {
+                        planningForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    
+                    // Clear the hash from URL
+                    setTimeout(() => {
+                        history.replaceState(null, '', window.location.pathname);
+                    }, 100);
+                }
+            }
+        }
+        
+        // Run on page load
+        checkUrlForDestination();
+
+        
+        let itinMap, itinDayLayer, itinNightLayer, currentItinMapTheme = 'dark';
+        let premiumBudgetChart = null;
+        
+        // Update renderItineraryView to use premium theme
+        const originalRenderItineraryView = renderItineraryView;
+        renderItineraryView = function() {
+            // Call original first to populate basic data
+            originalRenderItineraryView();
+            
+            // Then render premium version
+            renderPremiumItineraryView();
+        }
+        
+        function renderPremiumItineraryView() {
+            if(!itineraryData) return;
+            
+            // Header
+            document.getElementById('itin-title-main').innerText = itineraryData.destination;
+            document.getElementById('itin-subtitle').innerText = itineraryData.idealFor || 'Your Journey Awaits';
+            
+            // Tags
+            const tags = [itineraryData.idealFor || 'Trip', itineraryData.budgetRange || 'Budget Friendly'];
+            document.getElementById('header-tags').innerHTML = tags.map(tag => 
+                `<span class="px-3 py-1 rounded-full border border-gold-500/20 bg-gold-500/5 text-[10px] uppercase tracking-widest font-bold text-gold-400 backdrop-blur-md">${tag}</span>`
+            ).join('');
+            
+            // Stats Bar
+            const statsBar = document.getElementById('trip-stats-bar');
+            statsBar.innerHTML = `
+                <div class="px-6 py-3 glass-panel rounded-full text-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 inline text-gold-400 mr-2"></i>
+                    <span class="text-white font-semibold">${itineraryData.totalDays}</span>
+                </div>
+                <div class="px-6 py-3 glass-panel rounded-full text-sm">
+                    <i data-lucide="users" class="w-4 h-4 inline text-gold-400 mr-2"></i>
+                    <span class="text-white font-semibold">${document.getElementById('inp-travelers').value} Travelers</span>
+                </div>
+                <div class="px-6 py-3 glass-panel rounded-full text-sm">
+                    <i data-lucide="wallet" class="w-4 h-4 inline text-gold-400 mr-2"></i>
+                    <span class="text-white font-semibold">${itineraryData.budgetRange}</span>
+                </div>
+            `;
+            
+            // Timeline Cards
+            const cardsContainer = document.getElementById('itin-cards-container');
+            cardsContainer.innerHTML = itineraryData.itinerary.map((day, index) => {
+                const dayImg = getThemeImage(day.theme, index);
+                return `
+                <div class="group relative pl-16 mb-8 md:mb-20 cursor-pointer" onclick="openPremiumDayModal(${index})">
+                    <!-- Day Badge Node -->
+                    <div class="absolute left-[2px] top-8 w-11 h-11 flex items-center justify-center bg-[#050505] border border-gold-500/20 rounded-full z-10 shadow-[0_0_15px_rgba(0,0,0,1)] group-hover:border-gold-400 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all duration-500">
+                        <span class="font-display font-bold text-white group-hover:text-gold-400 transition-colors">${day.day}</span>
+                    </div>
+
+                    <!-- Content Card -->
+                    <div class="glass-panel rounded-[2rem] overflow-hidden group-hover:border-gold-500/40 transition-all duration-500 group-hover:shadow-[0_10px_40px_rgba(0,0,0,0.5)] transform group-hover:-translate-y-2">
+                        <div class="relative h-64 overflow-hidden img-container img-loading">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10 opacity-90"></div>
+                            <img src="${dayImg}" alt="${day.title}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-[1.5s] ease-out" onload="this.parentElement.classList.remove('img-loading'); this.parentElement.classList.add('img-loaded');">
+                            
+                            <!-- Cost Badge -->
+                            <div class="absolute top-4 right-4 z-20 px-3 py-1 bg-black/60 backdrop-blur-md border border-white/10 rounded-full text-xs font-mono text-gold-300">
+                                ${day.costEstimate || '₹500-1000'}
+                            </div>
+
+                            <div class="absolute bottom-0 left-0 p-8 z-20 w-full">
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <h3 class="text-3xl font-serif text-white mb-2">${day.title}</h3>
+                                        <p class="text-sm text-slate-300 font-light line-clamp-1 flex items-center gap-2">
+                                            <i data-lucide="map-pin" class="w-3 h-3 text-gold-500"></i> ${day.activities.length} Activities
+                                        </p>
+                                    </div>
+                                    <div class="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/20 border border-gold-500/30 backdrop-blur-md group-hover:bg-gold-500 group-hover:text-black transition-all duration-300">
+                                        <span class="text-xs font-bold uppercase tracking-wider">Full Schedule</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            
+            // Stay & Food - Premium (with fallback)
+            if (itineraryData.stay && itineraryData.stay.area) {
+                document.getElementById('stay-area-premium').innerText = itineraryData.stay.area;
+                document.getElementById('stay-desc-premium').innerText = itineraryData.stay.reason || 'Great area with easy access to attractions';
+                document.getElementById('stay-price-premium').innerText = itineraryData.stay.cost || '₹2,000/night';
+                document.getElementById('stay-options-premium').innerText = 'Multiple options available';
+            } else {
+                // Fallback if AI didn't provide stay info
+                const destName = itineraryData.destination || 'the destination';
+                document.getElementById('stay-area-premium').innerText = `Central ${destName}`;
+                document.getElementById('stay-desc-premium').innerText = 'Stay in the heart of the city with easy access to all major attractions and good connectivity';
+                document.getElementById('stay-price-premium').innerText = '₹2,000-3,500/night';
+                document.getElementById('stay-options-premium').innerText = 'Hotels, Guesthouses, Hostels available';
+            }
+            
+            if (itineraryData.food && itineraryData.food.mustTry) {
+                document.getElementById('food-must-premium').innerText = itineraryData.food.mustTry;
+                document.getElementById('food-spots-premium').innerText = itineraryData.food.spot || 'Check local recommendations';
+            } else {
+                // Fallback if AI didn't provide food info
+                const destName = itineraryData.destination || 'the destination';
+                document.getElementById('food-must-premium').innerText = `Experience authentic local cuisine, street food specialties, and traditional ${destName} dishes`;
+                document.getElementById('food-spots-premium').innerText = 'Explore local markets, street food stalls, and popular restaurants in the area';
+            }
+            
+            // Budget Chart - Premium
+            renderPremiumBudgetChart(itineraryData.budgetBreakdown);
+            
+            // Populate booking fields
+            const nameSpans = document.getElementsByClassName('itin-dest-name-span');
+            for(let span of nameSpans) span.innerText = itineraryData.destination;
+            
+            lucide.createIcons();
+            
+            // Scroll progress
+            window.addEventListener('scroll', updateItinScrollProgress);
+        }
+        
+        function updateItinScrollProgress() {
+            const container = document.getElementById('itin-timeline-container');
+            const progress = document.getElementById('itin-scroll-progress');
+            if(!container || !progress) return;
+
+            const rect = container.getBoundingClientRect();
+            const offset = window.innerHeight / 2;
+            const scrolled = offset - rect.top;
+            const height = Math.max(0, Math.min(scrolled, rect.height));
+            progress.style.height = `${height}px`;
+        }
+        
+        function renderPremiumBudgetChart(breakdown) {
+            const ctx = document.getElementById('budgetChartPremium');
+            if(!ctx) return;
+            
+            if (premiumBudgetChart) {
+                premiumBudgetChart.destroy();
+            }
+            
+            const data = breakdown || { stay: 40, food: 30, transport: 10, activities: 20 };
+            const values = [data.stay, data.food, data.transport, data.activities];
+            const labels = ['Accommodation', 'Food & Dining', 'Travel & Transport', 'Activities & Entry'];
+            const colors = ['#D4AF37', '#C5A028', '#334155', '#94a3b8'];
+            
+            premiumBudgetChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    cutout: '70%'
+                }
+            });
+            
+            // Render Legend
+            const legendContainer = document.getElementById('budget-legend-premium');
+            legendContainer.innerHTML = labels.map((label, i) => `
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full shadow-[0_0_10px_currentColor]" style="background-color: ${colors[i]}; color: ${colors[i]}"></div>
+                    <div class="flex-1 text-sm text-slate-300">${label}</div>
+                    <div class="text-sm font-mono text-gold-400">${values[i]}%</div>
+                </div>
+            `).join('');
+        }
+        
+        function openPremiumDayModal(index) {
+            const day = itineraryData.itinerary[index];
+            if(!day) return;
+            
+            const modal = document.getElementById('itin-detail-modal');
+            const dayImg = getThemeImage(day.theme, index);
+            
+            document.getElementById('itin-modal-img').src = dayImg;
+            document.getElementById('itin-modal-title').innerText = day.title;
+            document.getElementById('itin-modal-day-badge').innerText = `Day ${day.day}`;
+            document.getElementById('itin-modal-cost').innerText = `Est. Cost: ${day.costEstimate || '₹500-1000'}`;
+            document.getElementById('itin-modal-pro-tip').innerText = day.tip || 'Plan ahead and book tickets online when possible.';
+            
+            // Render Timeline
+            const timelineContainer = document.getElementById('itin-modal-timeline-content');
+            timelineContainer.innerHTML = day.activities.map(act => {
+                const iconMap = {
+                    'Morning': 'sun',
+                    'Afternoon': 'coffee',
+                    'Evening': 'moon',
+                    'Night': 'moon-star'
+                };
+                const actTime = act.time.split('(')[0].trim();
+                const icon = iconMap[actTime] || 'clock';
+                
+                const formattedDesc = act.desc.replace(/\*\*(.*?)\*\*/g, '<span class="text-gold-400 font-semibold">$1</span>');
+                
+                // Places with facts
+                const placesHtml = act.places && act.places.length > 0 ? `
+                    <div class="mt-4 space-y-3">
+                        ${act.places.map(place => `
+                            <div class="bg-black/30 border border-gold-500/20 rounded-xl p-4">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gold-500/10 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="map-pin" class="w-5 h-5 text-gold-400"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h5 class="text-white font-bold mb-1">${place.name}</h5>
+                                        <p class="text-slate-400 text-sm italic">${place.fact || 'A must-visit place'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : '';
+                
+                return `
+                <div class="relative group">
+                    <div class="absolute -left-[43px] top-0 w-8 h-8 rounded-full bg-[#050505] border border-white/20 flex items-center justify-center z-10 group-hover:border-gold-500 transition-colors">
+                        <i data-lucide="${icon}" class="w-4 h-4 text-slate-400 group-hover:text-gold-400"></i>
+                    </div>
+                    <div class="pb-6">
+                        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-2">${act.time}</h4>
+                        <p class="text-slate-300 text-base font-light leading-relaxed mb-2">${formattedDesc}</p>
+                        ${placesHtml}
+                    </div>
+                </div>
+                `;
+            }).join('');
+            
+            // Stats
+            document.getElementById('itin-modal-stats').innerHTML = `
+                <span class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-slate-400 flex items-center gap-2"><i data-lucide="map" class="w-3 h-3"></i> ${day.travelDist || '~10 km'} Travel</span>
+                <span class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-slate-400 flex items-center gap-2"><i data-lucide="camera" class="w-3 h-3"></i> ${day.activities.length} Major Activities</span>
+            `;
+            
+            lucide.createIcons();
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeItinDayModal() {
+            const modal = document.getElementById('itin-detail-modal');
+            modal.classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+        
+        function openItinMapModal() {
+            const mapModal = document.getElementById('itin-map-modal');
+            mapModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            setTimeout(() => {
+                initItinMap();
+                if(itinMap) itinMap.invalidateSize();
+            }, 100);
+        }
+        
+        function closeItinMapModal() {
+            const mapModal = document.getElementById('itin-map-modal');
+            mapModal.classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+        
+        function initItinMap() {
+            if(itinMap) return;
+            
+            // Get center coordinates from itinerary data
+            const centerLat = itineraryData?.coordinates?.lat || 26.9124;
+            const centerLng = itineraryData?.coordinates?.lng || 75.7873;
+            
+            itinMap = L.map('leaflet-map', {
+                attributionControl: false,
+                zoomControl: false
+            }).setView([centerLat, centerLng], 12);
+            
+            itinNightLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 19
+            });
+            
+            itinDayLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 19
+            });
+            
+            itinNightLayer.addTo(itinMap);
+            
+            // Add markers and routes
+            if (itineraryData && itineraryData.itinerary) {
+                const allPlaces = [];
+                
+                itineraryData.itinerary.forEach((day, dayIndex) => {
+                    day.activities.forEach(activity => {
+                        if (activity.places && activity.places.length > 0) {
+                            activity.places.forEach(place => {
+                                if (place.lat && place.lng) {
+                                    allPlaces.push(place);
+                                    
+                                    // Create custom icon with map pin SVG
+                                    const customIcon = L.divIcon({
+                                        className: 'custom-map-marker',
+                                        html: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" fill="#d29d00"></path><circle cx="12" cy="10" r="3" fill="#FFFFFF" stroke="none"></circle></svg>`,
+                                        iconSize: [40, 40],
+                                        iconAnchor: [20, 40]
+                                    });
+                                    
+                                    // Add marker
+                                    const marker = L.marker([place.lat, place.lng], { icon: customIcon }).addTo(itinMap);
+                                    marker.bindPopup(`<div class="text-center"><strong class="text-lg">${place.name}</strong><br><span class="text-sm text-slate-600">${place.fact || ''}</span></div>`);
+                                }
+                            });
+                        }
+                    });
+                });
+                
+                // Draw animated route lines
+                if (allPlaces.length > 1) {
+                    const latlngs = allPlaces.map(p => [p.lat, p.lng]);
+                    const polyline = L.polyline(latlngs, {
+                        color: '#d4af37',
+                        weight: 3,
+                        opacity: 0.8,
+                        dashArray: '10, 10',
+                        className: 'animated-route'
+                    }).addTo(itinMap);
+                    
+                    // Fit map to show all markers
+                    itinMap.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+                }
+            }
+        }
+        
+        function toggleItinMapTheme() {
+            if (!itinMap) return;
+            
+            if (currentItinMapTheme === 'dark') {
+                itinMap.removeLayer(itinNightLayer);
+                itinDayLayer.addTo(itinMap);
+                currentItinMapTheme = 'light';
+                document.getElementById('itin-theme-icon').setAttribute('data-lucide', 'moon');
+            } else {
+                itinMap.removeLayer(itinDayLayer);
+                itinNightLayer.addTo(itinMap);
+                currentItinMapTheme = 'dark';
+                document.getElementById('itin-theme-icon').setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+        }
+        
+        function generatePremiumPDF() {
+            const element = document.getElementById('pdf-container');
+            const btn = document.getElementById('downloadBtnPremium');
+            if(!btn || !element) return;
+            
+            const originalBtnContent = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader" class="w-5 h-5 animate-spin"></i> <span>Generating...</span>`;
+            lucide.createIcons();
+            
+            const opt = {
+                margin:       [0.2, 0, 0.2, 0],
+                filename:     `Premium_${itineraryData.destination.replace(/\s+/g,'_')}_Itinerary.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true,
+                    scrollY: 0,
+                    backgroundColor: '#050505'
+                },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalBtnContent;
+                btn.disabled = false;
+                lucide.createIcons();
+            }).catch(err => {
+                console.error(err);
+                alert("Error generating PDF. Please try again.");
+                btn.innerHTML = originalBtnContent;
+                btn.disabled = false;
+                lucide.createIcons();
+            });
+        }
+
+        // --- MENU POPUP FUNCTIONS ---
+        function openMenuPopup() {
+            const menuHtml = `
+                <div id="menuPopup" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md" onclick="closeMenuPopup()">
+                    <div class="bg-gradient-to-br from-slate-900 to-black border border-white/10 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-white">Menu</h2>
+                            <button onclick="closeMenuPopup()" class="p-2 hover:bg-white/10 rounded-full transition">
+                                <i data-lucide="x" class="w-6 h-6 text-white"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-3">
+                            <button onclick="downloadPDF()" class="w-full flex items-center gap-3 px-6 py-4 bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 rounded-2xl text-white transition group">
+                                <i data-lucide="download" class="w-5 h-5 text-gold-400"></i>
+                                <span class="font-medium">Download PDF</span>
+                            </button>
+                            <button onclick="viewHistory()" class="w-full flex items-center gap-3 px-6 py-4 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 rounded-2xl text-white transition group">
+                                <i data-lucide="history" class="w-5 h-5 text-blue-400"></i>
+                                <span class="font-medium">View History</span>
+                            </button>
+                            <button onclick="shareItinerary()" class="w-full flex items-center gap-3 px-6 py-4 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 rounded-2xl text-white transition group">
+                                <i data-lucide="share-2" class="w-5 h-5 text-purple-400"></i>
+                                <span class="font-medium">Share</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', menuHtml);
+            lucide.createIcons();
+        }
+
+        function closeMenuPopup() {
+            const popup = document.getElementById('menuPopup');
+            if (popup) popup.remove();
+        }
+
+        // --- SAVE TO FIREBASE & LOCAL ---
+        async function saveItineraryToHistory(data) {
+            try {
+                // Get first image from itinerary
+                const firstImage = data.itinerary[0]?.activities[0]?.places[0]?.image || getThemeImage(data.destination);
+                
+                // Upload image to imgbb
+                let imageUrl = firstImage;
+                try {
+                    const imgbbKey = "7d8c3b82c3e6d5a9f1e4b2d8c9a5f3e1"; // Replace with your imgbb API key
+                    const formData = new FormData();
+                    formData.append('image', firstImage);
+                    
+                    const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (imgbbResponse.ok) {
+                        const imgbbData = await imgbbResponse.json();
+                        imageUrl = imgbbData.data.url;
+                    }
+                } catch (imgError) {
+                    console.log('Image upload failed, using direct URL');
+                }
+
+                const historyItem = {
+                    destination: data.destination,
+                    totalDays: data.totalDays,
+                    imageUrl: imageUrl,
+                    createdAt: new Date().toISOString(),
+                    data: JSON.stringify(data)
+                };
+
+                // Save to Firebase
+                await db.collection('itineraries').add(historyItem);
+
+                // Save to Local Storage
+                const localHistory = JSON.parse(localStorage.getItem('itineraryHistory') || '[]');
+                localHistory.unshift(historyItem);
+                if (localHistory.length > 20) localHistory.pop(); // Keep only 20 items
+                localStorage.setItem('itineraryHistory', JSON.stringify(localHistory));
+
+                console.log('Itinerary saved successfully!');
+            } catch (error) {
+                console.error('Error saving itinerary:', error);
+            }
+        }
+
+        // --- VIEW HISTORY ---
+        function viewHistory() {
+            closeMenuPopup();
+            
+            const historyHtml = `
+                <div id="historyPopup" class="fixed inset-0 z-[100] overflow-y-auto bg-black/90 backdrop-blur-md" onclick="closeHistory()">
+                    <div class="min-h-screen p-6">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="flex justify-between items-center mb-8">
+                                <h2 class="text-3xl font-bold text-white">Your Travel History</h2>
+                                <button onclick="closeHistory()" class="p-3 hover:bg-white/10 rounded-full transition">
+                                    <i data-lucide="x" class="w-6 h-6 text-white"></i>
+                                </button>
+                            </div>
+                            <div id="historyGrid" class="grid md:grid-cols-2 gap-6">
+                                <div class="text-center text-slate-400 col-span-2">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', historyHtml);
+            lucide.createIcons();
+            loadHistory();
+        }
+
+        function closeHistory() {
+            const popup = document.getElementById('historyPopup');
+            if (popup) popup.remove();
+        }
+
+        async function loadHistory() {
+            try {
+                const localHistory = JSON.parse(localStorage.getItem('itineraryHistory') || '[]');
+                const grid = document.getElementById('historyGrid');
+                
+                if (localHistory.length === 0) {
+                    grid.innerHTML = '<div class="text-center text-slate-400 col-span-2">No saved itineraries yet</div>';
+                    return;
+                }
+
+                grid.innerHTML = localHistory.map((item, index) => `
+                    <div onclick="event.stopPropagation(); loadSavedItinerary(${index})" class="group cursor-pointer bg-gradient-to-br from-slate-900 to-black border border-white/10 rounded-2xl overflow-hidden hover:border-gold-500/50 transition">
+                        <div class="h-48 overflow-hidden img-loading">
+                            <img src="${item.imageUrl}" alt="${item.destination}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onload="this.parentElement.classList.remove('img-loading'); this.parentElement.classList.add('img-loaded');">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">${item.destination}</h3>
+                            <div class="flex items-center gap-4 text-sm text-slate-400">
+                                <span><i data-lucide="calendar" class="w-4 h-4 inline"></i> ${item.totalDays}</span>
+                                <span><i data-lucide="clock" class="w-4 h-4 inline"></i> ${new Date(item.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        function loadSavedItinerary(index) {
+            const localHistory = JSON.parse(localStorage.getItem('itineraryHistory') || '[]');
+            if (localHistory[index]) {
+                itineraryData = JSON.parse(localHistory[index].data);
+                closeHistory();
+                renderItineraryView();
+                switchView('itinerary');
+            }
+        }
+
+        // --- DOWNLOAD PDF ---
+        function downloadPDF() {
+            closeMenuPopup();
+            if (view === 'itinerary') {
+                generatePremiumPDF();
+            } else {
+                alert('Please generate an itinerary first!');
+            }
+        }
+
+        // --- SHARE ITINERARY ---
+        function shareItinerary() {
+            closeMenuPopup();
+            if (itineraryData) {
+                const text = `Check out my ${itineraryData.totalDays} trip to ${itineraryData.destination}!`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: `${itineraryData.destination} Itinerary`,
+                        text: text
+                    }).catch(err => console.log('Share cancelled'));
+                } else {
+                    alert('Sharing not supported on this browser');
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>

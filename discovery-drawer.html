@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovery Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        #options-drawer {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            will-change: transform;
+        }
+        .drawer-closed {
+            transform: translateY(110%);
+        }
+        .drawer-open {
+            transform: translateY(0);
+        }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="bg-transparent">
+
+    <div id="drawer-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden transition-opacity duration-300 opacity-0"></div>
+
+    <div id="options-drawer" class="drawer-closed fixed inset-x-0 bottom-0 z-50 flex flex-col items-center justify-end pointer-events-none">
+        
+        <div class="w-full max-w-2xl pointer-events-auto bg-white rounded-t-[32px] shadow-[0_-10px_60px_-15px_rgba(0,0,0,0.3)] flex flex-col max-h-[85vh] border-t border-white/20 ring-1 ring-black/5">
+            
+            <div class="pt-4 pb-2 flex justify-center cursor-pointer active:opacity-50 w-full" id="close-drawer">
+                <div class="w-10 h-1 bg-gray-300/80 rounded-full"></div>
+            </div>
+
+            <div class="px-6 pb-2 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-900 tracking-tight">Discover Ideas</h2>
+                <button id="close-btn-icon" class="p-2 bg-gray-100 rounded-full hover:bg-gray-200 active:scale-90 transition-all text-gray-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="w-full pb-4">
+                <div id="carousel-container" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide py-6 px-6 w-full">
+                    
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="newspaper" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">AI Web Articles</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Plan the trip from this article.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Discover Places</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Best island in Hawaii for a family vacation?</p>
+                        </div>
+                    </button>
+
+                    <button onclick="if(parent){parent.postMessage('openHotelPopup', '*');} closeDrawer()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="hotel" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Luxury Resorts</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Find the perfect stay for your vacation.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="if(parent){parent.postMessage('openFlightPopup', '*');} closeDrawer()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="plane" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Book Flights</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">SFO to Patagonia via Buenos Aires.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="youtube" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">YouTube Plan</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Plan a trip based on this video.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Itineraries</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">5 day trip to Paris, offbeat items.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Who's Traveling</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Barcelona in Feb with kids.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="video" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">TikTok Finds</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Tell me about places in this post.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="landmark" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Attractions</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Top museums & galleries in London.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="car" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">10 Day Roadtrip</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Bilbao to Granada detailed plan.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="utensils" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Travel like a Foodie</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">NYC sushi & breakfast spots.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="waves" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Best Beaches</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Maui beaches near Wailea with turtles.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="newspaper" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">NY Times Trip</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Plan the trip from this article.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1506784365847-bbad939e9335?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="table" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Spreadsheet</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Add photos to my plan.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="globe" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Explore Country</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">New Zealand Lord of the Rings trip.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Things to Do</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Kyoto temples & Nara visit.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1544027993-37dbfe43562a?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Travel Papers</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Visa requirements for Brazil.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://unsplash.com/photos/vc9u77c0LO4/download?w=600" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="compass" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Offbeat & Unusual</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Mazes in UK and France.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAIWebArticle()" class="snap-center shrink-0 w-[260px] group relative h-[280px] overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 active:scale-[0.98]">
+                        <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end text-left">
+                            <div class="mb-3 w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20 shadow-inner">
+                                <i data-lucide="map" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg leading-tight mb-2 drop-shadow-md">Short Roadtrip</h3>
+                            <p class="text-sm text-gray-200/90 line-clamp-2 font-medium leading-relaxed">Missouri caves from St. Louis.</p>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="w-full bg-white border-t border-gray-100 p-4 pb-6 flex items-center justify-between z-10 rounded-b-[32px]">
+                <div class="flex items-center gap-3">
+                    <!-- File input delegated to parent via postMessage -->
+                    <button 
+                        onclick="if(parent){parent.postMessage('triggerFileUpload', '*');}" 
+                        class="p-2.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:text-indigo-600 active:bg-gray-100 transition-all active:scale-95"
+                        title="Upload File"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </button>
+                    <button 
+                        onclick="openAIWebArticle()" 
+                        class="px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:text-indigo-600 active:bg-gray-100 transition-all active:scale-95 flex items-center gap-2 text-sm font-medium"
+                        title="AI Web Articles"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                            <path d="M18 14h-8"/>
+                            <path d="M15 18h-5"/>
+                            <path d="M10 6h8v4h-8V6Z"/>
+                        </svg>
+                        <span>AI Web Article</span>
+                    </button>
+                </div>
+                <div class="flex gap-3">
+                    <button 
+                        onclick="if(parent){parent.postMessage('shareDiscoveryDrawer', '*');}" 
+                        class="p-2.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:text-indigo-600 active:bg-gray-100 transition-all active:scale-95"
+                        title="Share"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3"/>
+                            <circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                    </button>
+                    <button id="scroll-left" class="p-3.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:text-indigo-600 active:bg-gray-100 transition-all active:scale-95 disabled:opacity-50">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button id="scroll-right" class="p-3.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:text-indigo-600 active:bg-gray-100 transition-all active:scale-95 disabled:opacity-50">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const drawer = document.getElementById('options-drawer');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const closeBtnIcon = document.getElementById('close-btn-icon');
+        const closeHandle = document.getElementById('close-drawer');
+        const carousel = document.getElementById('carousel-container');
+        const scrollLeftBtn = document.getElementById('scroll-left');
+        const scrollRightBtn = document.getElementById('scroll-right');
+
+        function openDrawer() {
+            backdrop.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                drawer.classList.remove('drawer-closed');
+                drawer.classList.add('drawer-open');
+            }, 10);
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('drawer-open');
+            drawer.classList.add('drawer-closed');
+            backdrop.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 400);
+            
+            // Notify parent
+            if (parent) {
+                parent.postMessage('closeDiscoveryDrawer', '*');
+            }
+        }
+
+        scrollLeftBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: -280, behavior: 'smooth' });
+        });
+
+        scrollRightBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: 280, behavior: 'smooth' });
+        });
+
+        backdrop.addEventListener('click', closeDrawer);
+        closeBtnIcon.addEventListener('click', closeDrawer);
+        closeHandle.addEventListener('click', closeDrawer);
+
+        // Function to open AI Web Article page
+        function openAIWebArticle() {
+            if(parent){parent.postMessage('navigateAIWebArticle', '*');}
+        }
+
+        // Expose function to parent
+        window.openDiscoveryDrawer = openDrawer;
+        window.closeDiscoveryDrawer = closeDrawer;
+        window.openAIWebArticle = openAIWebArticle;
+        if(parent){parent.postMessage('discoveryDrawerReady', '*');}
+        
+        // Listen for messages from parent (Safari cross-origin workaround)
+        window.addEventListener('message', function(e) {
+            if (e.data === 'openDiscoveryDrawer') {
+                openDrawer();
+            } else if (e.data === 'closeDiscoveryDrawer') {
+                closeDrawer();
+            }
+        });
+    </script>
+</body>
+</html>

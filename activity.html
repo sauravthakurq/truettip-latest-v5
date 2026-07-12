@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>True Trip| Premium Adventure & Culture</title>
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
+    <link rel="preload" href="https://unpkg.com/lucide@latest" as="script">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    
+    <!-- Instant CSS Loading -->
+    <style>
+        /* Critical CSS for instant render */
+        body { margin: 0; background: #050505; color: #e5e5e5; font-family: system-ui, -apple-system, sans-serif; }
+        .bg-dark { background: #050505; }
+        .text-gray-200 { color: #e5e5e5; }
+        /* Prevent flash of unstyled content */
+        html { visibility: visible; opacity: 1; }
+    </style>
+    
+    <!-- Google Fonts: Playfair Display for Headings, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: '#D4AF37',
+                        dark: '#050505',
+                        card: '#1a1a1a',
+                        surface: '#252525'
+                    },
+                    animation: {
+                        'like-bounce': 'like-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        'like-bounce': {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.3)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        .image-hover-zoom {
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .group:hover .image-hover-zoom {
+            transform: scale(1.05);
+        }
+        
+        /* Modal Animation */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.98) translateY(10px);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: all 400ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        /* Hide scrollbar for horizontal scroll areas but allow functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glassmorphism for Modal */
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Image Loading Shimmer Animation */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        .img-loading {
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+        img[loading="lazy"] {
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="bg-dark text-gray-200 font-sans antialiased selection:bg-gold selection:text-black">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-gradient-to-b from-black/90 to-transparent pt-4 pb-8 pointer-events-none">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center pointer-events-auto">
+            <button onclick="goBackToExplore()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white hover:text-black transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span class="text-xs font-semibold uppercase tracking-wider">Back</span>
+            </button>
+            <div class="flex space-x-8 text-sm uppercase tracking-widest text-white/90 font-medium">
+                <a href="https://www.True Trip.com" target="_blank" class="text-gold font-bold hover:text-yellow-500 transition-colors">Book Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-[80vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80" alt="Hero Background" class="w-full h-full object-cover opacity-80">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-black/30"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4">
+            <p class="text-gold uppercase tracking-[0.4em] mb-6 text-xs md:text-sm font-semibold animate-fade-in-up">The World Awaits</p>
+            <h1 class="text-5xl md:text-8xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-2xl animate-fade-in-up" style="animation-delay: 0.1s;">
+                Curated <br>
+                <span class="italic font-light text-gray-200">Adventures</span>
+            </h1>
+        </div>
+    </header>
+
+    <!-- Content Section -->
+    <section id="experiences" class="max-w-[1400px] mx-auto px-4 md:px-8 -mt-20 relative z-20 pb-20">
+        
+        <!-- Filter Tabs -->
+        <div class="flex overflow-x-auto no-scrollbar gap-3 mb-12 pb-4">
+            <button onclick="filterActivities('all')" class="filter-btn px-4 py-1.5 rounded-full bg-white text-black font-semibold text-xs whitespace-nowrap shadow-lg hover:bg-gold transition-colors active">All</button>
+            <button onclick="filterActivities('Aero Sport')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Aero Sport</button>
+            <button onclick="filterActivities('Adventure')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Adventure</button>
+            <button onclick="filterActivities('Winter Sport')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Winter Sport</button>
+            <button onclick="filterActivities('Water Sport')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Water Sport</button>
+            <button onclick="filterActivities('Extreme')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Extreme</button>
+            <button onclick="filterActivities('Nature')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Nature</button>
+            <button onclick="filterActivities('Culture')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Culture</button>
+            <button onclick="filterActivities('Leisure')" class="filter-btn px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white hover:bg-white hover:text-black transition-all text-xs whitespace-nowrap">Leisure</button>
+        </div>
+
+        <!-- Grid Layout -->
+        <div id="grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Cards will be injected here via JS -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-8 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-gray-600 text-xs">© 2026 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <!-- Bottom Booking Bar (Hidden by default) -->
+    <div id="bottom-booking-bar" class="fixed bottom-0 left-0 right-0 z-[150] bg-black/95 backdrop-blur-lg border-t border-gold/20 shadow-[0_-4px_20px_rgba(212,175,55,0.15)] transform translate-y-full transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img id="bottom-activity-image" src="" alt="Activity" class="w-12 h-12 md:w-14 md:h-14 rounded-lg object-cover ring-1 ring-gold/20">
+                <div>
+                    <h4 id="bottom-activity-title" class="text-white font-semibold text-sm md:text-base leading-tight">Activity Name</h4>
+                    <p class="text-gray-400 text-xs mt-0.5">From <span id="bottom-activity-price" class="text-gold font-semibold">₹2,500</span></p>
+                </div>
+            </div>
+            <button id="bottom-book-btn" class="px-5 md:px-7 py-2 md:py-2.5 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold text-xs md:text-sm uppercase tracking-wide hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 rounded-full transform hover:scale-105 flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Book Now</span>
+                <span class="sm:hidden">Book</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- PREMIUM MODAL -->
+    <div id="modal-overlay" class="fixed inset-0 z-[100] hidden bg-black/95 backdrop-blur-sm transition-opacity duration-300">
+        <!-- Close Button (Fixed) -->
+        <button onclick="closeModal()" class="fixed top-6 right-6 z-[110] bg-black/40 backdrop-blur-md p-3 rounded-full text-white hover:bg-white hover:text-black transition-all border border-white/20 shadow-xl">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Full Page Scrollable Modal -->
+        <div id="modal-content" class="w-full h-full overflow-y-auto">
+            <!-- Hero Image Section -->
+            <div class="relative w-full h-[60vh] md:h-[70vh]">
+                <img id="modal-hero-image" src="" alt="Activity" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black"></div>
+                
+                <!-- Premium Badge -->
+                <div class="absolute top-8 left-8">
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-black/40 backdrop-blur-md rounded-full border border-gold/30">
+                        <i data-lucide="crown" class="w-3 h-3 text-gold"></i>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gold">Premium</span>
+                    </div>
+                </div>
+
+                <!-- Hero Title Overlay -->
+                <div class="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+                    <div class="max-w-5xl mx-auto">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span id="modal-category" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold text-black">Adventure</span>
+                            <div class="flex items-center text-xs text-gold">
+                                <i data-lucide="star" class="w-3 h-3 fill-gold mr-1"></i>
+                                <span id="modal-rating">4.8</span>
+                                <span class="text-gray-400 ml-1 text-[10px]">(200+ reviews)</span>
+                            </div>
+                        </div>
+                        <h1 id="modal-main-title" class="text-4xl md:text-6xl font-serif font-bold text-white mb-4 leading-tight">Tandem Paragliding</h1>
+                        <p id="modal-hook" class="text-xl md:text-2xl text-gray-300 font-light max-w-3xl">Experience the thrill of flying like a bird over breathtaking landscapes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Section -->
+            <div class="bg-gradient-to-b from-black to-[#0a0a0a] py-12 md:py-16">
+                <div class="max-w-5xl mx-auto px-6 md:px-8 space-y-12">
+                    
+                    <!-- Quick Info Bar -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="glass-panel p-4 rounded-xl text-center">
+                            <i data-lucide="clock" class="w-6 h-6 text-gold mx-auto mb-2"></i>
+                            <div class="text-sm text-gray-400">Duration</div>
+                            <div id="modal-duration" class="text-white font-semibold mt-1">15-30 Min</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-xl text-center">
+                            <i data-lucide="trending-up" class="w-6 h-6 text-gold mx-auto mb-2"></i>
+                            <div class="text-sm text-gray-400">Difficulty</div>
+                            <div id="modal-difficulty" class="text-white font-semibold mt-1">Moderate</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-xl text-center">
+                            <i data-lucide="calendar" class="w-6 h-6 text-gold mx-auto mb-2"></i>
+                            <div class="text-sm text-gray-400">Best Time</div>
+                            <div id="modal-besttime" class="text-white font-semibold mt-1">Oct-June</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-xl text-center">
+                            <i data-lucide="indian-rupee" class="w-6 h-6 text-gold mx-auto mb-2"></i>
+                            <div class="text-sm text-gray-400">Starting From</div>
+                            <div class="text-gold font-serif text-xl mt-1">₹<span id="modal-price">2,500</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Description -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Why This is Special</h2>
+                        </div>
+                        <p id="modal-hero-desc" class="text-gray-300 leading-relaxed text-lg">Leave the ground behind and soar through the skies with a certified pilot. Experience the freedom of flight as you glide over lush valleys, snow-capped peaks, or coastal waters.</p>
+                    </div>
+
+                    <!-- Best Places -->
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Best Places</h2>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- India -->
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <h3 class="text-gold font-semibold mb-4 flex items-center gap-2">
+                                    <i data-lucide="flag" class="w-4 h-4"></i> Top 5 in India
+                                </h3>
+                                <ul id="modal-places-india" class="space-y-3 text-sm text-gray-300">
+                                    <!-- JS Injected -->
+                                </ul>
+                            </div>
+                            
+                            <!-- World -->
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <h3 class="text-gold font-semibold mb-4 flex items-center gap-2">
+                                    <i data-lucide="globe" class="w-4 h-4"></i> Top 5 in World
+                                </h3>
+                                <ul id="modal-places-world" class="space-y-3 text-sm text-gray-300">
+                                    <!-- JS Injected -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experience Highlights -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="zap" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Experience Highlights</h2>
+                        </div>
+                        <ul id="modal-highlights" class="grid md:grid-cols-2 gap-4">
+                            <!-- JS Injected -->
+                        </ul>
+                    </div>
+
+                    <!-- Who Is This For? -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="users" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Who Is This For?</h2>
+                        </div>
+                        <div id="modal-who-for" class="space-y-4 text-gray-300">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                    <!-- Safety & Requirements -->
+                    <div class="glass-panel p-8 rounded-2xl border-l-4 border-gold">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Safety & Requirements</h2>
+                        </div>
+                        <div id="modal-safety" class="grid md:grid-cols-2 gap-6">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                    <!-- What's Included -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="package-check" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">What's Included</h2>
+                        </div>
+                        <ul id="modal-included" class="grid md:grid-cols-2 gap-3">
+                            <!-- JS Injected -->
+                        </ul>
+                    </div>
+
+                    <!-- What to Carry -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="backpack" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">What to Carry</h2>
+                        </div>
+                        <div id="modal-carry" class="grid md:grid-cols-3 gap-4">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Tips -->
+                    <div class="glass-panel p-8 rounded-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-6 opacity-5">
+                            <i data-lucide="lightbulb" class="w-32 h-32 text-white"></i>
+                        </div>
+                        <div class="flex items-center gap-2 mb-6 relative z-10">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Quick Tips</h2>
+                        </div>
+                        <ul id="modal-tips" class="space-y-4 relative z-10">
+                            <!-- JS Injected -->
+                        </ul>
+                    </div>
+
+                    <!-- Booking Info -->
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex items-center gap-2 mb-6">
+                            <i data-lucide="ticket" class="w-5 h-5 text-gold"></i>
+                            <h2 class="text-2xl font-serif text-white">Booking Information</h2>
+                        </div>
+                        <div id="modal-booking" class="space-y-4">
+                            <!-- JS Injected -->
+                        </div>
+                    </div>
+
+                    <!-- CTA Button -->
+                    <div class="pt-8">
+                        <button id="booking-btn" class="w-full py-5 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold uppercase tracking-widest hover:shadow-2xl hover:shadow-gold/30 transition-all duration-300 rounded-xl transform hover:scale-[1.02]">
+                            <span class="flex items-center justify-center gap-2">
+                                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                                Book This Experience Now
+                            </span>
+                        </button>
+                        <p class="text-center text-gray-500 text-sm mt-4">Instant confirmation • Secure payment • Best price guarantee</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Configuration ---
+        const activities = [
+            {
+                title: "Skiing & Snowboarding",
+                category: "Winter Sport",
+                image: "https://unsplash.com/photos/OKBP1D8Wr4c/download?force=true&w=800",
+                hook: "Carve your path through pristine powder in world-class alpine resorts.",
+                desc: "Carve your path through pristine powder in world-class alpine resorts.",
+                heroDesc: "Experience the thrill of gliding down snow-covered mountains.",
+                difficulty: "Moderate/Expert",
+                duration: "Full Day",
+                bestTime: "Dec - Mar",
+                rating: "4.7",
+                price: "2,000 – 28,000",
+                priceIndia: "₹2,000 – ₹7,000",
+                priceWorld: "₹6,000 – ₹28,000",
+                placesIndia: ["Gulmarg", "Auli", "Solang", "Pahalgam", "Narkanda"],
+                placesWorld: ["Aspen (USA)", "Zermatt (Switzerland)", "Whistler (Canada)", "Chamonix (France)", "Niseko (Japan)"],
+                highlights: ["Professional instruction", "Equipment rental", "Mountain views"],
+                whoFor: { audience: "Adventure seekers, winter sport enthusiasts", fitness: "Moderate to High" },
+                safety: [
+                    { label: "Age Limit", value: "10+ years" },
+                    { label: "Temperature", value: "Average -5°C" }
+                ],
+                included: ["Equipment rental", "Instructor", "Lift pass"],
+                carry: [
+                    { item: "Clothing", desc: "Warm winter gear" },
+                    { item: "Eyewear", desc: "Ski goggles" }
+                ],
+                tips: ["Always wear a helmet.", "Book lift passes in advance.", "Afternoon snow is softer."],
+                booking: [{ label: "Options", value: "Half Day | Full Day" }],
+                bookingUrl: "https://www.True Trip.com/tags/skiing",
+                likes: 124
+            },
+            {
+                title: "Mountain Trekking",
+                category: "Adventure",
+                image: "https://unsplash.com/photos/48nerZQCHgo/download?force=true&w=800",
+                hook: "Scale the heights and witness breathtaking panoramas.",
+                desc: "Scale the heights and witness breathtaking panoramas.",
+                heroDesc: "Journey through mountains and reach stunning summit views.",
+                difficulty: "Moderate to High",
+                duration: "3-10 Days",
+                bestTime: "Apr - Jun / Sep - Nov",
+                rating: "4.9",
+                price: "1,500 – 80,000",
+                priceIndia: "₹1,500 – ₹15,000",
+                priceWorld: "₹10,000 – ₹80,000",
+                placesIndia: ["Kedarkantha", "Hampta Pass", "Valley of Flowers", "Sandakphu", "Roopkund"],
+                placesWorld: ["Everest Base Camp (Nepal)", "Inca Trail (Peru)", "Torres del Paine (Chile)", "Mt Fuji (Japan)", "Kilimanjaro (Tanzania)"],
+                highlights: ["Summit views", "Camping", "Nature immersion"],
+                whoFor: { audience: "Nature lovers, trekkers", fitness: "High" },
+                safety: [{ label: "Age Limit", value: "15+" }, { label: "Gear", value: "Boots required" }],
+                included: ["Tents", "Meals", "Guide"],
+                carry: [{ item: "Footwear", desc: "Trekking boots" }, { item: "Clothing", desc: "Layers" }],
+                tips: ["Acclimatize properly.", "Pack layers.", "Break in your boots."],
+                booking: [{ label: "Options", value: "Weekend | Multi-day expedition" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/snow-treks",
+                likes: 89
+            },
+            {
+                title: "Horse Riding",
+                category: "Leisure",
+                image: "https://unsplash.com/photos/az4_bCuhiA8/download?force=true&w=800",
+                hook: "Connect with nature on horseback through rolling hills.",
+                desc: "Connect with nature on horseback through rolling hills.",
+                heroDesc: "Experience regal horseback riding through scenic trails.",
+                difficulty: "Easy",
+                duration: "1-2 Hours",
+                bestTime: "Year-round",
+                rating: "4.6",
+                price: "800 – 12,000",
+                priceIndia: "₹800 – ₹3,000",
+                priceWorld: "₹3,000 – ₹12,000",
+                placesIndia: ["Udaipur", "Manali", "Mysore", "Coorg", "Leh"],
+                placesWorld: ["Mongolia", "Cappadocia (Turkey)", "Patagonia (Argentina)", "Iceland", "Tuscany (Italy)"],
+                highlights: ["Scenic trails", "Guided rides", "Rural exploration"],
+                whoFor: { audience: "Families, animal lovers", fitness: "Low" },
+                safety: [{ label: "Age Limit", value: "6+" }, { label: "Weight", value: "< 90kg" }],
+                included: ["Horse", "Handler", "Helmet"],
+                carry: [{ item: "Clothing", desc: "Long pants" }, { item: "Footwear", desc: "Closed shoes" }],
+                tips: ["Approach from side.", "Heels down.", "Trust your guide."],
+                booking: [{ label: "Duration", value: "30 min | 2 hrs" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 45
+            },
+            {
+                title: "Snowmobiling",
+                category: "Winter Sport",
+                image: "https://unsplash.com/photos/TBRVu6ScH6c/download?force=true&w=800",
+                hook: "High-octane adrenaline on the snow.",
+                desc: "High-octane adrenaline on the snow.",
+                heroDesc: "Blast across frozen landscapes on a powerful machine.",
+                difficulty: "Easy",
+                duration: "15 Min - 1 Hour",
+                bestTime: "Jan - Mar",
+                rating: "4.8",
+                price: "3,000 – 25,000",
+                priceIndia: "₹3,000 – ₹8,000",
+                priceWorld: "₹8,000 – ₹25,000",
+                placesIndia: ["Gulmarg", "Manali", "Auli", "Pahalgam", "Sonmarg"],
+                placesWorld: ["Lapland (Finland)", "Alaska", "Canada Rockies", "Norway", "Iceland"],
+                highlights: ["High-speed ride", "Mountain views", "Snow drifting"],
+                whoFor: { audience: "Adventure seekers", fitness: "Low" },
+                safety: [{ label: "Age", value: "18+ to drive" }, { label: "License", value: "Required" }],
+                included: ["Snowmobile", "Fuel", "Instructor", "Helmet"],
+                carry: [{ item: "Clothing", desc: "Winter jacket" }, { item: "Eyewear", desc: "Goggles" }],
+                tips: ["Use body weight to turn.", "Watch for tree wells.", "Use hand warmers."],
+                booking: [{ label: "Options", value: "Short | Long safari" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 210
+            },
+            {
+                title: "Ice Skating",
+                category: "Winter Sport",
+                image: "https://unsplash.com/photos/8KWN-TIZBO8/download?force=true&w=800",
+                hook: "Glide effortlessly over frozen lakes or curated rinks.",
+                desc: "Glide effortlessly over frozen lakes or curated rinks.",
+                heroDesc: "Glide gracefully on ice surrounded by winter beauty.",
+                difficulty: "Moderate",
+                duration: "1-2 Hours",
+                bestTime: "Dec - Feb",
+                rating: "4.5",
+                price: "500 – 6,000",
+                priceIndia: "₹500 – ₹1,500",
+                priceWorld: "₹2,000 – ₹6,000",
+                placesIndia: ["Shimla", "Dehradun", "Manali", "Auli", "Gulmarg"],
+                placesWorld: ["Vienna", "New York", "Amsterdam", "Toronto", "Moscow"],
+                highlights: ["Ice rink access", "Evening lights", "Music"],
+                whoFor: { audience: "Families, couples", fitness: "Medium" },
+                safety: [{ label: "Age", value: "4+" }, { label: "Gear", value: "Skates provided" }],
+                included: ["Skate rental", "Rink entry"],
+                carry: [{ item: "Clothing", desc: "Warm jacket, gloves" }, { item: "Socks", desc: "Thick socks" }],
+                tips: ["Tie skates tight.", "Bend knees.", "Wear tall socks."],
+                booking: [{ label: "Session", value: "1 hour slot" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 67
+            },
+            {
+                title: "Helicopter Tour",
+                category: "Aero Sport",
+                image: "https://unsplash.com/photos/sVu7wPzGcXk/download?force=true&w=800",
+                hook: "See the world from a bird's eye view in luxury.",
+                desc: "See the world from a bird's eye view in luxury.",
+                heroDesc: "Witness stunning aerial views in VIP comfort.",
+                difficulty: "Easy",
+                duration: "10-30 Min",
+                bestTime: "Year-round",
+                rating: "4.9",
+                price: "3,500 – 60,000",
+                priceIndia: "₹3,500 – ₹25,000",
+                priceWorld: "₹10,000 – ₹60,000",
+                placesIndia: ["Kedarnath", "Vaishno Devi", "Mumbai", "Gangtok", "Guwahati"],
+                placesWorld: ["Dubai", "Grand Canyon", "Hawaii", "New York", "Interlaken"],
+                highlights: ["Aerial views", "VIP experience", "Photography"],
+                whoFor: { audience: "Everyone, luxury seekers", fitness: "None" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Weight", value: "Max total weight applies" }],
+                included: ["Helicopter", "Pilot", "Headphones"],
+                carry: [{ item: "Gear", desc: "Camera" }, { item: "ID", desc: "Government ID" }],
+                tips: ["Sit by window.", "Avoid loose items.", "Book morning slots."],
+                booking: [{ label: "Options", value: "Short | Extended tour" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 178
+            },
+            {
+                title: "Paragliding",
+                category: "Aero Sport",
+                image: "https://unsplash.com/photos/KE_ksBiNgdg/download?force=true&w=800",
+                hook: "Run off a mountain and fly with the wind.",
+                desc: "Experience the thrill of flying like a bird over breathtaking landscapes.",
+                heroDesc: "Soar through the skies with a certified pilot.",
+                difficulty: "Moderate",
+                duration: "15-30 Min",
+                bestTime: "Oct - Jun",
+                rating: "4.8",
+                price: "2,500 – 20,000",
+                priceIndia: "₹2,500 – ₹5,500",
+                priceWorld: "₹6,000 – ₹20,000",
+                placesIndia: ["Bir Billing", "Manali", "Kamshet", "Nainital", "Mussoorie"],
+                placesWorld: ["Interlaken", "Oludeniz (Turkey)", "Annecy (France)", "Pokhara (Nepal)", "Queenstown"],
+                highlights: ["Tandem flight", "Aerial views", "GoPro footage"],
+                whoFor: { audience: "Adventure enthusiasts, first-timers", fitness: "Low to Medium" },
+                safety: [{ label: "Age", value: "12+" }, { label: "Weight", value: "20-95kg" }],
+                included: ["Pilot", "Gear", "Transport", "Insurance"],
+                carry: [{ item: "Clothing", desc: "Windcheater" }, { item: "Footwear", desc: "Sports shoes" }],
+                tips: ["Keep running at takeoff.", "Wear sunglasses.", "Dress warm."],
+                booking: [{ label: "Flight", value: "Short 10-15 min | Long 20-30 min" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 156
+            },
+            {
+                title: "Wilderness Camping",
+                category: "Nature",
+                image: "https://unsplash.com/photos/eDgUyGu93Yw/download?force=true&w=800",
+                hook: "Sleep under a blanket of stars in the wild.",
+                desc: "Sleep under a blanket of stars in the wild.",
+                heroDesc: "Escape to nature and camp under starlit skies.",
+                difficulty: "Easy",
+                duration: "Overnight",
+                bestTime: "Oct - Apr",
+                rating: "4.7",
+                price: "1,000 – 15,000",
+                priceIndia: "₹1,000 – ₹6,000",
+                priceWorld: "₹3,000 – ₹15,000",
+                placesIndia: ["Rishikesh", "Spiti", "Jaisalmer", "Coorg", "Tawang"],
+                placesWorld: ["Yosemite", "Banff", "Sahara", "Patagonia", "Iceland"],
+                highlights: ["Bonfire", "Stargazing", "Nature walks"],
+                whoFor: { audience: "Families, groups, solo travelers", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Safety", value: "Guarded campsites" }],
+                included: ["Tent", "Meals", "Bonfire", "Washrooms"],
+                carry: [{ item: "Clothing", desc: "Warm layers" }, { item: "Essentials", desc: "Torch, power bank" }],
+                tips: ["Bear-proof food.", "Setup before dark.", "Leave No Trace."],
+                booking: [{ label: "Type", value: "Alpine tent | Swiss cottage" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/camping",
+                likes: 98
+            },
+            {
+                title: "Rock Climbing",
+                category: "Adventure",
+                image: "https://unsplash.com/photos/FZ0qzjVF_-c/download?force=true&w=800",
+                hook: "Test your strength against the cliff face.",
+                desc: "Test your strength against the cliff face.",
+                heroDesc: "Challenge yourself on natural rock faces.",
+                difficulty: "High",
+                duration: "2 Hours - Half Day",
+                bestTime: "Oct - Mar",
+                rating: "4.6",
+                price: "7,500",
+                placesIndia: ["Hampi", "Badami", "Manali"],
+                placesWorld: ["Yosemite", "Krabi (Thailand)"],
+                highlights: ["Bouldering", "Sport climbing", "Rappelling"],
+                whoFor: { audience: "Fitness enthusiasts", fitness: "High" },
+                safety: [{ label: "Age", value: "10+" }, { label: "Gear", value: "All provided" }],
+                included: ["Harness", "Shoes", "Chalk", "Instructor"],
+                carry: [{ item: "Clothing", desc: "Flexible athletic wear" }, { item: "Hair", desc: "Tie back" }],
+                tips: ["Push with legs.", "Chalk up hands.", "Communicate clearly."],
+                booking: [{ label: "Course", value: "1 hr intro | 3-day course" }],
+                likes: 76
+            },
+            {
+                title: "Bungee Jumping",
+                category: "Extreme",
+                image: "https://unsplash.com/photos/J16ep2LfHwY/download?force=true&w=800",
+                hook: "The ultimate leap of faith.",
+                desc: "The ultimate leap of faith.",
+                heroDesc: "Jump from 83m and conquer your fear.",
+                difficulty: "Extreme",
+                duration: "1 Hour process / 10 Sec drop",
+                bestTime: "Sep - Jun",
+                rating: "4.9",
+                price: "15,000",
+                placesIndia: ["Rishikesh", "Goa"],
+                placesWorld: ["Queenstown", "Macau Tower"],
+                highlights: ["Freefall", "Certificate", "Video option"],
+                whoFor: { audience: "Thrill-seekers", fitness: "Low (mental challenge)" },
+                safety: [{ label: "Age", value: "12-45" }, { label: "Weight", value: "40-110kg" }],
+                included: ["Briefing", "Gear", "Certificate", "Video (add-on)"],
+                carry: [{ item: "Clothing", desc: "Comfortable pants" }, { item: "Footwear", desc: "Laced shoes" }],
+                tips: ["Don't hesitate.", "Empty pockets.", "Look at horizon."],
+                booking: [{ label: "Combo", value: "Bungee only | With giant swing" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 230
+            },
+            {
+                title: "Scuba Diving",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/HXW26Gw8bk4/download?force=true&w=800",
+                hook: "Enter a silent, weightless world beneath the surface.",
+                desc: "Enter a silent, weightless world beneath the surface.",
+                heroDesc: "Breathe underwater and explore vibrant coral reefs.",
+                difficulty: "Moderate",
+                duration: "45 Min - 1 Hour",
+                bestTime: "Oct - May",
+                rating: "4.9",
+                price: "3,000 – 25,000",
+                priceIndia: "₹3,000 – ₹7,000",
+                priceWorld: "₹6,000 – ₹25,000",
+                placesIndia: ["Andaman", "Lakshadweep", "Goa", "Pondicherry", "Netrani"],
+                placesWorld: ["Maldives", "Great Barrier Reef", "Bali", "Red Sea (Egypt)", "Bora Bora"],
+                highlights: ["Coral reefs", "Marine life", "Underwater photos"],
+                whoFor: { audience: "Swimmers and non-swimmers", fitness: "Medium" },
+                safety: [{ label: "Age", value: "10+" }, { label: "Health", value: "No asthma/heart issues" }],
+                included: ["Scuba gear", "Wetsuit", "Instructor", "Boat"],
+                carry: [{ item: "Clothing", desc: "Swimwear" }, { item: "Essentials", desc: "Towel, sunscreen" }],
+                tips: ["Equalize often.", "Breathe continuously.", "Move slowly."],
+                booking: [{ label: "Dive", value: "Shore dive | Boat dive" }],
+                bookingUrl: "https://www.True Trip.com/tours/premium-scuba-diving-package",
+                likes: 189
+            },
+            {
+                title: "Sky Diving",
+                category: "Extreme",
+                image: "https://unsplash.com/photos/H22w-tq0SeQ/download?force=true&w=800",
+                hook: "Jumping from a plane at 13,000 feet.",
+                desc: "Jumping from a plane at 13,000 feet.",
+                heroDesc: "Freefall at 120 mph from 10,000 feet.",
+                difficulty: "Extreme",
+                duration: "3 Hours process / 45 Sec freefall",
+                bestTime: "Oct - Mar",
+                rating: "5.0",
+                price: "20,000 – 60,000",
+                priceIndia: "₹20,000 – ₹35,000",
+                priceWorld: "₹25,000 – ₹60,000",
+                placesIndia: ["Mysore", "Aamby Valley", "Deesa", "Aligarh", "Dhana"],
+                placesWorld: ["Dubai", "Interlaken", "Hawaii", "California", "New Zealand"],
+                highlights: ["60s Freefall", "Tandem jump", "Video option"],
+                whoFor: { audience: "Extreme adventurers", fitness: "Low to Medium" },
+                safety: [{ label: "Age", value: "18+" }, { label: "Weight", value: "Max 90-100kg" }],
+                included: ["Flight", "Instructor", "Jumpsuit", "Certificate"],
+                carry: [{ item: "Clothing", desc: "Athletic wear" }, { item: "ID", value: "Government ID" }],
+                tips: ["Banana shape.", "Lift legs landing.", "Scream to release tension."],
+                booking: [{ label: "Video", value: "Jump only | With handcam" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 412
+            },
+            {
+                title: "Snorkeling",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/4AADxUsnufQ/download?force=true&w=800",
+                hook: "Surface swimming with a view of the reef.",
+                desc: "Surface swimming with a view of the reef.",
+                heroDesc: "Float on the surface and watch the ocean come alive.",
+                difficulty: "Easy",
+                duration: "30 Min - 1 Hour",
+                bestTime: "Oct - May",
+                rating: "4.6",
+                price: "1,000 – 10,000",
+                priceIndia: "₹1,000 – ₹3,000",
+                priceWorld: "₹3,000 – ₹10,000",
+                placesIndia: ["Andaman", "Lakshadweep", "Goa", "Neil Island", "Tarkarli"],
+                placesWorld: ["Maldives", "Bora Bora", "Hawaii", "Thailand", "Australia"],
+                highlights: ["Coral viewing", "Colorful fish", "Easy access"],
+                whoFor: { audience: "Families, kids, non-divers", fitness: "Low" },
+                safety: [{ label: "Age", value: "5+" }, { label: "Swimming", value: "Not required with life jacket" }],
+                included: ["Mask", "Tube", "Fins", "Life jacket", "Guide"],
+                carry: [{ item: "Clothing", desc: "Swimwear/Rash guard" }, { item: "Gear", desc: "Waterproof pouch" }],
+                tips: ["Rinse mask.", "Don't touch coral.", "Reef-safe sunscreen."],
+                booking: [{ label: "Type", value: "Beach | Boat snorkeling" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 112
+            },
+            {
+                title: "Kayaking",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/_oU62drqdho/download?force=true&w=800",
+                hook: "Paddle through serene lakes or coastal waters.",
+                desc: "Paddle through serene lakes or coastal waters.",
+                heroDesc: "Glide silently through backwaters and mangroves.",
+                difficulty: "Easy to Moderate",
+                duration: "1-3 Hours",
+                bestTime: "Sep - Mar",
+                rating: "4.7",
+                price: "5,000",
+                placesIndia: ["Kerala Backwaters", "Andaman", "Rishikesh"],
+                placesWorld: ["Norway Fjords", "Milford Sound"],
+                highlights: ["Single/Double kayaks", "Bioluminescence (night)", "Bird watching"],
+                whoFor: { audience: "Nature lovers, couples", fitness: "Medium" },
+                safety: [{ label: "Age", value: "10+" }, { label: "Gear", value: "Life jacket mandatory" }],
+                included: ["Kayak", "Paddle", "Life jacket", "Instructor"],
+                carry: [{ item: "Clothing", desc: "Shorts/T-shirt" }, { item: "Footwear", desc: "Water shoes" }],
+                tips: ["Rotate torso.", "Loose grip.", "Stay near shore."],
+                booking: [{ label: "Tour", value: "Sunrise | Sunset | Night" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 88
+            },
+            {
+                title: "White Water Rafting",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/wSFub7VcwOc/download?force=true&w=800",
+                hook: "Navigate rushing rapids with a crew.",
+                desc: "Navigate rushing rapids with a crew.",
+                heroDesc: "Battle the roaring rapids as a team.",
+                difficulty: "Moderate to High",
+                duration: "2-4 Hours",
+                bestTime: "Sep - Jun",
+                rating: "4.8",
+                price: "7,000",
+                placesIndia: ["Rishikesh", "Kolad", "Kullu"],
+                placesWorld: ["Colorado River", "Zambezi River"],
+                highlights: ["Class III-IV rapids", "Body surfing", "Cliff jumping"],
+                whoFor: { audience: "Groups, corporates", fitness: "Medium" },
+                safety: [{ label: "Age", value: "14+" }, { label: "Gear", value: "Helmet, life jacket provided" }],
+                included: ["Raft", "Paddles", "Safety gear", "Guide", "Transport"],
+                carry: [{ item: "Clothing", desc: "Quick-dry shorts" }, { item: "Footwear", desc: "Sandals with straps" }],
+                tips: ["Listen to guide.", "Hold paddle T-grip.", "Feet up if falling."],
+                booking: [{ label: "Distance", value: "9km | 16km | 24km" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 145
+            },
+            {
+                title: "Cycling Tours",
+                category: "Leisure",
+                image: "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=800&q=80",
+                hook: "Discover the city streets on two wheels.",
+                desc: "Discover the city streets on two wheels.",
+                heroDesc: "Pedal through scenic trails and historic streets.",
+                difficulty: "Moderate",
+                duration: "3 Hours - Multi-day",
+                bestTime: "Jun - Sep (Ladakh) / Year-round (Cities)",
+                rating: "4.7",
+                price: "3,000",
+                placesIndia: ["Leh-Ladakh", "Ooty", "Mumbai"],
+                placesWorld: ["Amsterdam", "Copenhagen"],
+                highlights: ["E-Bikes available", "Scenic routes", "Eco-friendly"],
+                whoFor: { audience: "Fitness enthusiasts, eco-tourists", fitness: "Medium to High" },
+                safety: [{ label: "Age", value: "12+" }, { label: "Gear", value: "Helmet mandatory" }],
+                included: ["Bicycle", "Helmet", "Guide", "Support vehicle"],
+                carry: [{ item: "Clothing", desc: "Padded shorts" }, { item: "Eyewear", desc: "Sunglasses" }],
+                tips: ["Signal turns.", "Wear padded shorts.", "Hydrate."],
+                booking: [{ label: "Type", value: "Hourly | Day tour | Expedition" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/cycling",
+                likes: 72
+            },
+            {
+                title: "Swimming",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/ZbbhkQ0M2AM/download?force=true&w=800",
+                hook: "Refreshing laps in Olympic pools or nature.",
+                desc: "Refreshing laps in Olympic pools or nature.",
+                heroDesc: "Dive into crystal clear lagoons and pristine waters.",
+                difficulty: "Easy",
+                duration: "Flexible",
+                bestTime: "Oct - May",
+                rating: "4.5",
+                price: "1,500",
+                placesIndia: ["Goa", "Andaman", "Kerala"],
+                placesWorld: ["Maldives", "Greece"],
+                highlights: ["Clean water", "Lifeguard supervision", "Beach access"],
+                whoFor: { audience: "Everyone", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Flags", value: "Follow beach flags" }],
+                included: ["Beach/Pool access", "Changing rooms", "Showers"],
+                carry: [{ item: "Clothing", desc: "Swimsuit" }, { item: "Essentials", desc: "Sunscreen, goggles" }],
+                tips: ["Shower first.", "Warm up.", "Use goggles."],
+                booking: [{ label: "Access", value: "Public beach | Private club" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 45
+            },
+            {
+                title: "Surfing",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/SfdwxMA5VIM/download?force=true&w=800",
+                hook: "Catch the perfect wave during golden hour.",
+                desc: "Catch the perfect wave during golden hour.",
+                heroDesc: "Ride the energy of the ocean on a surfboard.",
+                difficulty: "High",
+                duration: "90 Min - 2 Hours",
+                bestTime: "Oct - Apr",
+                rating: "4.6",
+                price: "6,000",
+                placesIndia: ["Varkala", "Kovalam", "Gokarna", "Mahabalipuram"],
+                placesWorld: ["Hawaii", "Gold Coast", "Bali"],
+                highlights: ["Board rental", "Lessons", "Surf culture"],
+                whoFor: { audience: "Youth, fitness enthusiasts", fitness: "High" },
+                safety: [{ label: "Age", value: "8+" }, { label: "Swimming", value: "Mandatory" }],
+                included: ["Surfboard", "Rash guard", "Instructor", "Leash"],
+                carry: [{ item: "Clothing", desc: "Board shorts/Swimsuit" }, { item: "Sun Protection", desc: "Zinc/Waterproof sunscreen" }],
+                tips: ["Paddle hard.", "Look ahead.", "Respect etiquette."],
+                booking: [{ label: "Course", value: "Intro 90 min | 3-day course" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 278
+            },
+            {
+                title: "Paddleboarding",
+                category: "Water Sport",
+                image: "https://unsplash.com/photos/22qZVcUgD_U/download?force=true&w=800",
+                hook: "Stand up and glide on calm waters.",
+                desc: "Stand up and glide on calm waters.",
+                heroDesc: "Walk on water and explore coastlines at your pace.",
+                difficulty: "Easy",
+                duration: "1-2 Hours",
+                bestTime: "Oct - Apr",
+                rating: "4.7",
+                price: "4,000",
+                placesIndia: ["Goa", "Udaipur", "Rameswaram"],
+                placesWorld: ["Hawaii", "Bali"],
+                highlights: ["Calm water", "Core workout", "SUP Yoga"],
+                whoFor: { audience: "Families, yoga practitioners", fitness: "Low to Medium" },
+                safety: [{ label: "Age", value: "10+" }, { label: "Wind", value: "Avoid windy days" }],
+                included: ["Paddleboard", "Paddle", "Life jacket", "Leash"],
+                carry: [{ item: "Clothing", desc: "Swimwear/Yoga wear" }, { item: "Sun Protection", desc: "Hat, sunglasses" }],
+                tips: ["Stand in middle.", "Gaze at horizon.", "Fall away from board."],
+                booking: [{ label: "Type", value: "Rental | Guided tour | SUP Yoga" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/adventure",
+                likes: 65
+            },
+            {
+                title: "Hot Air Balloon",
+                category: "Aero Sport",
+                image: "https://unsplash.com/photos/XR-Bmt-NPr4/download?force=true&w=800",
+                hook: "Float silently above the landscape at sunrise.",
+                desc: "Float silently above the landscape at sunrise.",
+                heroDesc: "Drift over forts, deserts, and valleys at sunrise.",
+                difficulty: "Easy",
+                duration: "1 Hour flight",
+                bestTime: "Sep - Apr",
+                rating: "4.9",
+                price: "28,000",
+                placesIndia: ["Jaipur", "Pushkar", "Lonavala", "Hampi"],
+                placesWorld: ["Cappadocia", "Luxor", "Serengeti"],
+                highlights: ["Early morning flight", "Champagne toast", "Sunrise views"],
+                whoFor: { audience: "Couples, luxury travelers", fitness: "Low" },
+                safety: [{ label: "Age", value: "5+" }, { label: "Height", value: "Min 1.2m" }],
+                included: ["Hotel pickup", "60 min flight", "Certificate", "Tea/Coffee"],
+                carry: [{ item: "Clothing", desc: "Layers (warm at altitude)" }, { item: "Headwear", desc: "Cap for burner heat" }],
+                tips: ["Layers.", "Hat for heat.", "Camera strap."],
+                booking: [{ label: "Basket", value: "Shared | Private couple basket" }],
+                bookingUrl: "https://www.True Trip.com/tours/hot-air-balloon-ride-in-manali",
+                likes: 560
+            },
+            {
+                title: "Camel Riding",
+                category: "Culture",
+                image: "https://unsplash.com/photos/syADksVMrKk/download?force=true&w=800",
+                hook: "Traverse the dunes on the ship of the desert.",
+                desc: "Traverse the dunes on the ship of the desert.",
+                heroDesc: "Sway across golden dunes on the Ship of the Desert.",
+                difficulty: "Easy",
+                duration: "45 Min - Sunset",
+                bestTime: "Oct - Mar",
+                rating: "4.4",
+                price: "4,500",
+                placesIndia: ["Jaisalmer", "Pushkar", "Bikaner"],
+                placesWorld: ["Sahara (Morocco)", "Dubai"],
+                highlights: ["Sunset rides", "Cultural experience", "Sand dunes"],
+                whoFor: { audience: "Families, tourists", fitness: "Low" },
+                safety: [{ label: "Age", value: "3+" }, { label: "Handler", value: "Walks alongside" }],
+                included: ["Camel", "Handler", "Saddle", "Water"],
+                carry: [{ item: "Clothing", desc: "Long pants" }, { item: "Headwear", desc: "Turban/Hat" }],
+                tips: ["Lean back.", "Long pants.", "Hold tight."],
+                booking: [{ label: "Duration", value: "Short 30 min | Sunset 2 hrs" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/camel-safari",
+                likes: 92
+            },
+            {
+                title: "Photography Tour",
+                category: "Culture",
+                image: "https://unsplash.com/photos/gVbOF8mdE3U/download?force=true&w=800",
+                hook: "Capture the moment with pro guidance.",
+                desc: "Capture the moment with pro guidance.",
+                heroDesc: "Transform travel memories into art with expert guidance.",
+                difficulty: "Easy",
+                duration: "3 Hours - Full Day",
+                bestTime: "Year-round",
+                rating: "4.8",
+                price: "8,000",
+                placesIndia: ["Varanasi", "Ladakh", "Rajasthan"],
+                placesWorld: ["Iceland", "Kyoto", "Paris"],
+                highlights: ["Golden hour", "Camera settings", "Hidden spots"],
+                whoFor: { audience: "Photographers, hobbyists", fitness: "Low to Medium" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Ethics", value: "Ask permission for portraits" }],
+                included: ["Photography mentor", "Transport", "Workshop"],
+                carry: [{ item: "Gear", desc: "Camera, batteries, memory" }, { item: "Tripod", desc: "For low light" }],
+                tips: ["Rule of Thirds.", "Shoot RAW.", "Spare batteries."],
+                booking: [{ label: "Type", value: "Street walk | Landscape workshop" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 134
+            },
+            {
+                title: "Cultural Walk",
+                category: "Culture",
+                image: "https://unsplash.com/photos/oSJONh6wya4/download?force=true&w=800",
+                hook: "Immerse yourself in local traditions.",
+                desc: "Immerse yourself in local traditions.",
+                heroDesc: "Walk through living history and ancient traditions.",
+                difficulty: "Easy",
+                duration: "2-4 Hours",
+                bestTime: "Year-round",
+                rating: "4.7",
+                price: "3,500",
+                placesIndia: ["Varanasi", "Jaipur", "Madurai"],
+                placesWorld: ["Kyoto", "Rome", "Istanbul"],
+                highlights: ["Walking tours", "Local guide", "Rituals", "Artisan workshops"],
+                whoFor: { audience: "History buffs, curious travelers", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Dress", value: "Modest clothing for temples" }],
+                included: ["Guide", "Entry tickets", "Cultural demo", "Water"],
+                carry: [{ item: "Clothing", desc: "Scarf/Shawl for temples" }, { item: "Footwear", desc: "Slip-on shoes" }],
+                tips: ["Ask permission.", "Learn phrases.", "Comfy shoes."],
+                booking: [{ label: "Type", value: "Group walk | Private guided tour" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 56
+            },
+            {
+                title: "Historical Tour",
+                category: "Culture",
+                image: "https://unsplash.com/photos/YEkv4J2Nww0/download?force=true&w=800",
+                hook: "Step back in time among ancient ruins.",
+                desc: "Step back in time among ancient ruins.",
+                heroDesc: "Explore architectural marvels of the past.",
+                difficulty: "Easy",
+                duration: "Half Day - Full Day",
+                bestTime: "Oct - Mar",
+                rating: "4.6",
+                price: "4,000",
+                placesIndia: ["Agra", "Hampi", "Delhi"],
+                placesWorld: ["Rome", "Athens", "Cairo"],
+                highlights: ["Audio guide", "UNESCO sites", "Museum access"],
+                whoFor: { audience: "Students, seniors, history lovers", fitness: "Moderate (lots of walking)" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Security", value: "No large bags" }],
+                included: ["Guide", "Skip-the-line tickets", "Transport", "Audio guide"],
+                carry: [{ item: "Clothing", desc: "Comfortable cottons, hat" }, { item: "Hydration", desc: "Water bottle" }],
+                tips: ["Read ahead.", "Don't touch.", "Go early."],
+                booking: [{ label: "Duration", value: "Half day (1 site) | Full day (3-4 sites)" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 87
+            },
+            {
+                title: "Gourmet Food Tour",
+                category: "Culture",
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80",
+                hook: "Taste the destination through culinary delights.",
+                desc: "Taste the destination through culinary delights.",
+                heroDesc: "Eat like a local and discover authentic flavors.",
+                difficulty: "Easy",
+                duration: "3 Hours",
+                bestTime: "Year-round (Evening best)",
+                rating: "4.9",
+                price: "8,000",
+                placesIndia: ["Delhi", "Amritsar", "Lucknow", "Mumbai"],
+                placesWorld: ["Bangkok", "Istanbul", "Rome"],
+                highlights: ["5+ tastings", "Street food", "Chef stories"],
+                whoFor: { audience: "Foodies, couples, groups", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Allergies", value: "Inform in advance" }],
+                included: ["All food tastings", "Water", "Guide", "Rickshaw rides"],
+                carry: [{ item: "Appetite", desc: "Don't eat lunch before!" }, { item: "Sanitizer", desc: "Hand sanitizer" }],
+                tips: ["Pace yourself.", "Drink water.", "Try everything."],
+                booking: [{ label: "Type", value: "Veg | Non-veg | Sweets walk" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 320
+            },
+            {
+                title: "Luxury Shopping",
+                category: "Leisure",
+                image: "https://unsplash.com/photos/Xn7GvimQrk8/download?force=true&w=800",
+                hook: "Retail therapy in the best districts.",
+                desc: "Retail therapy in the best districts.",
+                heroDesc: "Hunt for treasures in vibrant bazaars.",
+                difficulty: "Easy",
+                duration: "3-5 Hours",
+                bestTime: "Year-round",
+                rating: "4.5",
+                price: "Free",
+                placesIndia: ["Jaipur", "Delhi", "Mumbai"],
+                placesWorld: ["Dubai", "Bangkok", "Paris"],
+                highlights: ["Personal shopper", "Tax-free options", "Artisan goods"],
+                whoFor: { audience: "Shopaholics, souvenir hunters", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Safety", value: "Watch for pickpockets" }],
+                included: ["Shopping guide", "Transport", "Trusted shops"],
+                carry: [{ item: "Cash", desc: "Many vendors don't take cards" }, { item: "Bag", desc: "Reusable tote" }],
+                tips: ["Check limits.", "Haggling (Markets).", "Keep receipts."],
+                booking: [{ label: "Tour", value: "Textile | Jewelry | General bazaar" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 210
+            },
+            {
+                title: "Desert Safari",
+                category: "Adventure",
+                image: "https://unsplash.com/photos/o9w0oygbXEc/download?force=true&w=800",
+                hook: "Dune bashing followed by a desert camp night.",
+                desc: "Dune bashing followed by a desert camp night.",
+                heroDesc: "Roar across shifting sands in a 4x4 Jeep.",
+                difficulty: "Moderate",
+                duration: "3-6 Hours",
+                bestTime: "Oct - Mar",
+                rating: "4.7",
+                price: "10,000",
+                placesIndia: ["Jaisalmer", "Jodhpur", "Bikaner"],
+                placesWorld: ["Dubai", "Wadi Rum"],
+                highlights: ["Dune bashing", "Sunset", "Folk dance", "Dinner"],
+                whoFor: { audience: "Families, groups, thrill-seekers", fitness: "Low" },
+                safety: [{ label: "Age", value: "3+" }, { label: "Health", value: "Not for pregnant women" }],
+                included: ["Jeep", "Dune bashing", "Camel ride", "Show", "Dinner"],
+                carry: [{ item: "Clothing", desc: "Jacket (cold at night)" }, { item: "Scarf", desc: "For sand protection" }],
+                tips: ["Light meal before.", "Sandals.", "Light jacket."],
+                booking: [{ label: "Package", value: "Safari only | Safari + Dinner | Overnight" }],
+                bookingUrl: "https://www.True Trip.com/countries/india/tags/camel-safari",
+                likes: 178
+            },
+            {
+                title: "Bird Watching",
+                category: "Nature",
+                image: "https://unsplash.com/photos/OeYUyI7jWwc/download?force=true&w=800",
+                hook: "Quiet observation of rare species.",
+                desc: "Quiet observation of rare species.",
+                heroDesc: "Spot rare migratory birds in their natural sanctuary.",
+                difficulty: "Easy",
+                duration: "3 Hours - Half Day",
+                bestTime: "Oct - Mar (Migratory season)",
+                rating: "4.6",
+                price: "5,500",
+                placesIndia: ["Bharatpur", "Chilika Lake", "Thattekad"],
+                placesWorld: ["Amazon", "Kenya"],
+                highlights: ["Binoculars provided", "Naturalist guide", "Boat rides"],
+                whoFor: { audience: "Nature lovers, photographers", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Silence", value: "Maintain quiet" }],
+                included: ["Entry fees", "Guide", "Rickshaw/Boat", "Binoculars (sometimes)"],
+                carry: [{ item: "Gear", desc: "Binoculars, camera with zoom" }, { item: "Clothing", desc: "Earthy colors" }],
+                tips: ["Earth tones.", "Move slow.", "Listen."],
+                booking: [{ label: "Type", value: "Rickshaw tour | Boat safari" }],
+                bookingUrl: "https://www.True Trip.com/activities-and-tours",
+                likes: 43
+            },
+            {
+                title: "White Rann",
+                category: "Nature",
+                image: "https://unsplash.com/photos/sCmIcunk_XY/download?force=true&w=800",
+                hook: "A surreal landscape of endless salt crystals.",
+                desc: "A surreal landscape of endless salt crystals.",
+                heroDesc: "Walk on endless white salt under the full moon.",
+                difficulty: "Easy",
+                duration: "Half Day - Full Day",
+                bestTime: "Nov - Feb (Rann Utsav)",
+                rating: "4.8",
+                price: "6,500",
+                placesIndia: ["Dhordo (Gujarat)"],
+                placesWorld: ["Salar de Uyuni (Bolivia)"],
+                highlights: ["Full moon", "White salt desert", "Rann Utsav festival"],
+                whoFor: { audience: "Photographers, families, couples", fitness: "Low" },
+                safety: [{ label: "Age", value: "All ages" }, { label: "Permit", value: "Inner Line Permit required" }],
+                included: ["Permit assistance", "Transport", "Cultural village visit"],
+                carry: [{ item: "Clothing", desc: "Warm woolens for night" }, { item: "Eyewear", desc: "Sunglasses (white glare)" }],
+                tips: ["Sunglasses.", "Rann Utsav.", "Sunset."],
+                booking: [{ label: "Package", value: "Day visit | Full moon | Tent city stay" }],
+                bookingUrl: "https://www.True Trip.com/tours/rann-of-kutch-tour-package",
+                likes: 267
+            }
+        ];
+
+        // --- Filter Logic ---
+        let currentFilter = 'all';
+        
+        function filterActivities(category) {
+            currentFilter = category;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-black', 'active');
+                btn.classList.add('bg-white/10', 'text-white');
+            });
+            event.target.classList.remove('bg-white/10', 'text-white');
+            event.target.classList.add('bg-white', 'text-black', 'active');
+            
+            // Re-render cards
+            renderCards();
+        }
+
+        // --- Render Logic ---
+        const gridContainer = document.getElementById('grid-container');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+
+        // Render Cards
+        function renderCards() {
+            gridContainer.innerHTML = '';
+            
+            const filtered = currentFilter === 'all' 
+                ? activities 
+                : activities.filter(a => a.category && a.category.includes(currentFilter));
+            
+            filtered.forEach((activity, index) => {
+                const actualIndex = activities.indexOf(activity);
+                const card = document.createElement('div');
+                card.className = "group relative h-[420px] rounded-2xl overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 bg-gray-900";
+                
+                card.addEventListener('click', (e) => {
+                    if(e.target.closest('.like-btn')) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openModal(actualIndex);
+                });
+                
+                card.innerHTML = `
+                    <img src="${activity.image}" loading="lazy" alt="${activity.title}" class="absolute inset-0 w-full h-full object-cover image-hover-zoom transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90"></div>
+                    <button class="like-btn absolute top-4 right-4 z-20 p-2.5 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-red-500 hover:text-white transition-all active:scale-90 border border-white/20 shadow-lg" onclick="toggleLike(this)">
+                        <i data-lucide="heart" class="w-4 h-4 fill-transparent transition-all duration-300"></i>
+                    </button>
+                    <div class="absolute bottom-0 left-0 w-full p-6 z-20 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex items-center gap-2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold text-black">${activity.category || 'Adventure'}</span>
+                            <div class="flex items-center text-xs text-gray-300">
+                                <i data-lucide="star" class="w-3 h-3 text-gold fill-gold mr-1"></i> ${activity.rating || '4.8'}
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-serif font-bold text-white mb-1 leading-tight group-hover:text-gold transition-colors">${activity.title}</h3>
+                        <p class="text-gray-300 text-sm font-light line-clamp-1 opacity-90">${activity.desc}</p>
+                        <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 opacity-80 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white font-serif text-lg">₹${activity.price}</span>
+                            <i data-lucide="arrow-up-right" class="w-5 h-5 text-gold group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+            
+            // Reinitialize Lucide icons after DOM is fully updated
+            requestAnimationFrame(() => {
+                lucide.createIcons();
+            });
+        }
+
+        // Handle back navigation to explore.html - Instant
+        function goBackToExplore() {
+            // Instant navigation without delay
+            window.location.replace('explore.html');
+        }
+
+        // ✅ Global Back Handler - Close modal only, don't navigate away
+        window.addEventListener('popstate', () => {
+            const modal = document.getElementById('modal-overlay');
+            
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                
+                // Hide bottom booking bar
+                const bar = document.getElementById('bottom-booking-bar');
+                bar.classList.remove('translate-y-0');
+                bar.classList.add('translate-y-full');
+                return;
+            }
+        });
+
+        // Push state on page load to enable back button handling
+        if (!window.history.state || window.history.state.page !== 'activity') {
+            window.history.replaceState({page: 'activity'}, 'Activities', 'activity.html');
+        }
+
+        // Initial render
+        renderCards();
+
+        // Like Button Functionality
+        function toggleLike(btn) {
+            const icon = btn.querySelector('i');
+            const isLiked = icon.classList.contains('fill-red-500');
+            
+            if (isLiked) {
+                icon.classList.remove('fill-red-500');
+                icon.classList.add('fill-transparent');
+                btn.classList.remove('bg-red-500');
+                btn.classList.add('bg-white/10');
+            } else {
+                icon.classList.remove('fill-transparent');
+                icon.classList.add('fill-red-500');
+                btn.classList.remove('bg-white/10');
+                btn.classList.add('bg-red-500');
+                // Trigger animation
+                btn.classList.add('animate-like-bounce');
+                setTimeout(() => btn.classList.remove('animate-like-bounce'), 400);
+            }
+        }
+
+        // --- Modal Logic ---
+        function openModal(index) {
+            const data = activities[index];
+            
+            // Push state for modal to enable back button handling
+            history.pushState({ overlay: 'activityModal' }, '', '#activity');
+            
+            // Hero Section
+            document.getElementById('modal-hero-image').src = data.image;
+            document.getElementById('modal-category').innerText = data.category || 'Adventure';
+            document.getElementById('modal-rating').innerText = data.rating || '4.8';
+            document.getElementById('modal-main-title').innerText = data.title;
+            document.getElementById('modal-hook').innerText = data.hook || data.desc;
+            
+            // Quick Info Bar
+            document.getElementById('modal-duration').innerText = data.duration || 'Variable';
+            document.getElementById('modal-difficulty').innerText = data.difficulty || 'Moderate';
+            document.getElementById('modal-besttime').innerText = data.bestTime || 'Year-round';
+            document.getElementById('modal-price').innerText = data.price;
+            
+            // Hero Description
+            document.getElementById('modal-hero-desc').innerText = data.heroDesc || data.desc;
+            
+            // Best Places - India
+            const placesIndia = document.getElementById('modal-places-india');
+            if (data.placesIndia && data.placesIndia.length > 0) {
+                placesIndia.innerHTML = data.placesIndia.map(place => `
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+                        <span>${place}</span>
+                    </li>
+                `).join('');
+            }
+            
+            // Best Places - World
+            const placesWorld = document.getElementById('modal-places-world');
+            if (data.placesWorld && data.placesWorld.length > 0) {
+                placesWorld.innerHTML = data.placesWorld.map(place => `
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="globe" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+                        <span>${place}</span>
+                    </li>
+                `).join('');
+            }
+            
+            // Experience Highlights
+            const highlights = document.getElementById('modal-highlights');
+            if (data.highlights && data.highlights.length > 0) {
+                highlights.innerHTML = data.highlights.map(item => `
+                    <li class="flex items-start gap-3 text-gray-300">
+                        <i data-lucide="circle-check" class="w-5 h-5 text-gold shrink-0 mt-0.5"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+            }
+            
+            // Who Is This For?
+            const whoFor = document.getElementById('modal-who-for');
+            if (data.whoFor) {
+                whoFor.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="users" class="w-5 h-5 text-gold shrink-0 mt-1"></i>
+                        <div>
+                            <div class="font-semibold text-white mb-2">Target Audience</div>
+                            <p class="text-sm">${data.whoFor.audience}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="activity" class="w-5 h-5 text-gold shrink-0 mt-1"></i>
+                        <div>
+                            <div class="font-semibold text-white mb-2">Fitness Requirement</div>
+                            <p class="text-sm">${data.whoFor.fitness}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Safety & Requirements
+            const safety = document.getElementById('modal-safety');
+            if (data.safety && data.safety.length > 0) {
+                safety.innerHTML = data.safety.map(item => `
+                    <div class="space-y-1">
+                        <div class="text-gold text-sm font-semibold">${item.label}</div>
+                        <div class="text-gray-300 text-sm">${item.value}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // What's Included
+            const included = document.getElementById('modal-included');
+            if (data.included && data.included.length > 0) {
+                included.innerHTML = data.included.map(item => `
+                    <li class="flex items-center gap-2 text-gray-300 text-sm">
+                        <i data-lucide="check" class="w-4 h-4 text-gold shrink-0"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+            }
+            
+            // What to Carry
+            const carry = document.getElementById('modal-carry');
+            if (data.carry && data.carry.length > 0) {
+                carry.innerHTML = data.carry.map(item => `
+                    <div class="glass-panel p-4 rounded-xl">
+                        <div class="text-gold text-xs font-bold uppercase tracking-wider mb-2">${item.item}</div>
+                        <div class="text-gray-300 text-sm">${item.desc}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Quick Tips
+            const tips = document.getElementById('modal-tips');
+            if (data.tips && data.tips.length > 0) {
+                tips.innerHTML = data.tips.map(tip => `
+                    <li class="flex items-start gap-3 text-gray-300">
+                        <i data-lucide="star" class="w-4 h-4 text-gold shrink-0 mt-1 fill-gold"></i>
+                        <span>${tip}</span>
+                    </li>
+                `).join('');
+            }
+            
+            // Booking Information
+            const booking = document.getElementById('modal-booking');
+            if (data.booking && data.booking.length > 0) {
+                booking.innerHTML = data.booking.map(item => `
+                    <div class="flex justify-between items-start py-3 border-b border-white/5 last:border-0">
+                        <div class="text-gray-400 text-sm">${item.label}</div>
+                        <div class="text-white text-sm font-medium text-right ml-4">${item.value}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Set Booking Button Link
+            const bookingBtn = document.getElementById('booking-btn');
+            if (data.bookingUrl) {
+                bookingBtn.onclick = () => window.open(data.bookingUrl, '_blank');
+            } else {
+                bookingBtn.onclick = () => window.open('https://www.True Trip.com/countries/india/tags/adventure', '_blank');
+            }
+
+            // Show bottom booking bar
+            const bar = document.getElementById('bottom-booking-bar');
+            if (bar) {
+                const img = document.getElementById('bottom-activity-image');
+                const title = document.getElementById('bottom-activity-title');
+                const priceElem = document.getElementById('bottom-activity-price');
+                const bottomBookBtn = document.getElementById('bottom-book-btn');
+                
+                img.src = data.image;
+                title.textContent = data.title;
+                priceElem.textContent = `₹${data.price}`;
+                
+                bottomBookBtn.onclick = () => {
+                    window.open(data.bookingUrl || 'https://www.True Trip.com', '_blank');
+                };
+                
+                bar.classList.remove('translate-y-full');
+                bar.classList.add('translate-y-0');
+            }
+
+            // Show Modal
+            modalOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Re-initialize Lucide icons
+            setTimeout(() => lucide.createIcons(), 100);
+            
+            // Scroll modal to top
+            document.getElementById('modal-content').scrollTop = 0;
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            
+            // Hide bottom booking bar
+            const bar = document.getElementById('bottom-booking-bar');
+            bar.classList.remove('translate-y-0');
+            bar.classList.add('translate-y-full');
+            
+            // Clean up history
+            if (location.hash === '#activity') {
+                history.back();
+            }
+        }
+
+        // Close modal on clicking outside (on the overlay itself)
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+                window.history.back();
+            }
+        });
+        
+        // Also close modal when clicking outside modal content
+        document.addEventListener('click', (e) => {
+            const modalContent = document.getElementById('modal-content');
+            const modalOverlay = document.getElementById('modal-overlay');
+            if (modalOverlay && !modalOverlay.classList.contains('hidden')) {
+                if (!modalContent.contains(e.target) && e.target !== modalContent) {
+                    closeModal();
+                    window.history.back();
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+
+    </script>
+</body>
+</html>

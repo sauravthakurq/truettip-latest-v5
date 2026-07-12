@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Persona - MindTrip Style</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    screens: {
+                        'split': '1024px',
+                    },
+                    colors: {
+                        background: '#ffffff',
+                        foreground: '#0f172a',
+                        primary: {
+                            DEFAULT: '#000000',
+                            foreground: '#ffffff',
+                            hover: '#333333'
+                        },
+                        gray: {
+                            3: '#e2e8f0',
+                            4: '#cbd5e1',
+                            8: '#94a3b8',
+                            12: '#1e293b',
+                        },
+                        subtle: '#f1f5f9'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --header-height: 80px;
+            --nav-width-collapsed: 80px;
+            --container-pad: 2rem;
+            --avatar-size-sm: 2.5rem;
+            --button-lg-size: 3.5rem;
+            --button-lg-px: 2rem;
+            --button-md-size: 2.5rem;
+            --button-md-px: 1rem;
+            --button-sm-size: 2rem;
+            --button-sm-px: 0.75rem;
+            --input-md-size: 2.75rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar for the content area */
+        #quiz-scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #quiz-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #quiz-scroll-container::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 20px;
+        }
+        
+        /* Selected state for buttons */
+        .btn-selected {
+            background-color: #0f172a !important; /* foreground */
+            color: #ffffff !important;
+            border-color: #0f172a !important;
+        }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="bg-background text-foreground">
+
+    <div class="split:flex-row relative flex h-full flex-col overflow-y-auto sm:overflow-hidden w-full">
+        
+        <!-- Close Button (Top Right Corner) -->
+        <a href="index.html" class="fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-white border-2 border-gray-300 text-black flex items-center justify-center shadow-lg hover:bg-gray-100 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </a>
+        
+        <!-- Left Side (Dynamic Image) -->
+        <div class="split:w-1/2 relative flex h-[30%] shrink-0 flex-col split:h-full transition-all duration-500">
+            <div class="split:fixed split:block split:rounded-r-2xl split:rounded-bl-none relative inset-y-0 left-0 z-1 contents w-[inherit] rounded-b-2xl">
+                <div class="absolute inset-0 overflow-hidden rounded-[inherit] split:rounded-r-2xl split:rounded-bl-none bg-gray-200">
+                    <!-- Image with opacity transition logic -->
+                    <img 
+                        id="hero-image"
+                        alt="Travel Scene" 
+                        class="overflow-hidden rounded-[inherit] object-cover object-center h-full w-full transition-opacity duration-500 opacity-100" 
+                        src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop"
+                    >
+                </div>
+                
+                <!-- Logo -->
+                <div class="relative flex h-[var(--header-height)] w-[var(--nav-width-collapsed)] items-center justify-center z-10">
+                    <svg viewBox="0 0 24 24" fill="currentColor" height="32" width="32" class="text-white drop-shadow-md">
+                        <path fill="currentColor" d="M17.991 5.27c1.466-.272 2.314-1.13 2.555-2.575.152 1.392 1.214 2.397 2.533 2.565-1.45.267-2.303 1.12-2.544 2.58a2.862 2.862 0 0 0-.806-1.732 2.887 2.887 0 0 0-1.738-.838ZM1.318 12.877C7.662 11.699 11.332 7.983 12.374 1.73c.657 6.026 5.256 10.375 10.964 11.1C17.063 13.987 13.37 17.68 12.328 24c-.317-2.877-1.45-5.414-3.488-7.499-2.085-2.084-4.6-3.262-7.522-3.624ZM.66 3.434C2.614 3.07 3.745 1.926 4.066 0c.202 1.857 1.62 3.197 3.378 3.42-1.933.356-3.07 1.494-3.392 3.44-.098-.886-.447-1.667-1.075-2.31C2.335 3.909 1.56 3.547.66 3.435Z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side (Dynamic Content) -->
+        <div class="flex flex-1 flex-col sm:overflow-x-hidden sm:overflow-y-scroll relative bg-background" id="quiz-scroll-container">
+            
+            <!-- Top Right Controls (Save/Exit) -->
+            <div id="top-controls" class="split:static split:px-7 absolute top-0 right-2 flex h-[var(--header-height)] shrink-0 items-center justify-end z-20">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Main Dynamic Content Container -->
+            <div id="app-content" class="flex-1 flex flex-col h-full">
+                <!-- Injected via JS -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Data & Steps Configuration ---
+        const steps = [
+            {
+                id: 'landing',
+                image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop',
+                progress: 5,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 pt-8 split:pt-0">
+                        <div class="flex flex-1 flex-col justify-center gap-9 pb-[2%]">
+                            <h1 class="max-w-[8em] text-4xl leading-tight font-semibold tracking-tight sm:text-5xl 2xl:text-6xl animate-fade-in">
+                                <span>Create your travel persona.</span>
+                            </h1>
+                            <div class="flex gap-4 items-start animate-fade-in" style="animation-delay: 0.1s">
+                                <span class="relative flex shrink-0 rounded-full h-[var(--avatar-size-sm)] w-[var(--avatar-size-sm)] text-xs">
+                                    <span class="flex size-full items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                        <svg viewBox="0 0 24 24" fill="currentColor" class="h-3/5 w-3/5"><path d="M17.991 5.27c1.466-.272 2.314-1.13 2.555-2.575.152 1.392 1.214 2.397 2.533 2.565-1.45.267-2.303 1.12-2.544 2.58a2.862 2.862 0 0 0-.806-1.732 2.887 2.887 0 0 0-1.738-.838ZM1.318 12.877C7.662 11.699 11.332 7.983 12.374 1.73c.657 6.026 5.256 10.375 10.964 11.1C17.063 13.987 13.37 17.68 12.328 24c-.317-2.877-1.45-5.414-3.488-7.499-2.085-2.084-4.6-3.262-7.522-3.624ZM.66 3.434C2.614 3.07 3.745 1.926 4.066 0c.202 1.857 1.62 3.197 3.378 3.42-1.933.356-3.07 1.494-3.392 3.44-.098-.886-.447-1.667-1.075-2.31C2.335 3.909 1.56 3.547.66 3.435Z"/></svg>
+                                    </span>
+                                </span>
+                                <p class="max-w-prose leading-relaxed text-balance text-gray-600 sm:text-lg">
+                                    Let’s get personal! Tell me a bit about your travel style and preferences so I can whip up some spot-on destination and experience suggestions just for you.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: true, nextText: 'Get started', backText: null, alwaysShow: true }
+            },
+            {
+                id: 'basics',
+                image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=2070&auto=format&fit=crop',
+                progress: 15,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="flex flex-1 flex-col pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl 2xl:text-5xl">Let’s start with the basics.</h2>
+                            <p class="text-md mb-10 text-gray-600">Tell us about yourself.</p>
+                            <form class="flex flex-col gap-6 sm:gap-10" autocomplete="off" onsubmit="return false;">
+                                <div class="grid gap-6 md:grid-cols-2">
+                                    <div class="group/form-field relative">
+                                        <label class="block font-semibold text-md mb-2.5">First name</label>
+                                        <input type="text" class="flex w-full text-foreground px-3 py-2 h-[var(--input-md-size)] rounded-full bg-background border border-gray-300 focus:border-black focus:outline-none" placeholder="First name">
+                                    </div>
+                                    <div class="group/form-field relative">
+                                        <label class="block font-semibold text-md mb-2.5">Last name</label>
+                                        <input type="text" class="flex w-full text-foreground px-3 py-2 h-[var(--input-md-size)] rounded-full bg-background border border-gray-300 focus:border-black focus:outline-none" placeholder="Last name">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-x-14 gap-y-6">
+                                    <div class="group/form-field relative">
+                                        <label class="block font-semibold text-md mb-2.5">Age</label>
+                                        <input type="number" class="flex text-foreground px-3 py-2 h-[var(--input-md-size)] rounded-full bg-background border border-gray-300 focus:border-black focus:outline-none w-38" placeholder="Years" min="18">
+                                    </div>
+                                    <div class="group/form-field relative">
+                                        <label class="block font-semibold text-md mb-2.5">Sex</label>
+                                        <div class="flex gap-3">
+                                            <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Male</button>
+                                            <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Female</button>
+                                            <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Other</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="group/form-field relative">
+                                    <label class="block font-semibold text-md mb-2.5">Who do you typically travel with?</label>
+                                    <div class="flex flex-wrap gap-3">
+                                        <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Solo</button>
+                                        <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Spouse</button>
+                                        <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Family</button>
+                                        <button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors" onclick="toggleSelect(this)">Friends</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'style',
+                image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2070&auto=format&fit=crop',
+                progress: 33,
+                template: `
+                     <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-10 text-3xl leading-tight font-semibold tracking-tight text-pretty sm:mb-14 sm:text-4xl 2xl:text-5xl">How do you like to vacation?</h2>
+                            <div class="flex flex-col gap-14">
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">Is your ideal vacation day an exhilarating adventure or a relaxing break?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>🏃 Adventurous</span><span>🏖️ Relaxing</span></div>
+                                </div>
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">Would you rather explore the great outdoors or pursue a cultural experience?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>⛰️ Nature</span><span>🛖 Culture</span></div>
+                                </div>
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">In a new place, do you prefer to visit popular attractions or engage in local experiences?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>🗽 Popular</span><span>🏠 Local</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'accommodation',
+                image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=2025&auto=format&fit=crop',
+                progress: 44,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl 2xl:text-5xl">What’s your usual accommodation style?</h2>
+                            <p class="text-md text-gray-600">Select any of the following or add your own.</p>
+                            <div class="mt-10 flex flex-wrap gap-3">
+                                ${['🏨 Luxury Hotels', '🌟 Boutique Hotels', '🏡 Bed & Breakfast', '💰 Budget-friendly Hotels', '🛌 Hostels', '🏕️ Camping Grounds', '🍃 Eco-lodges', '🛋️ Inns', '🛎️ Resorts', '🛏️ Motels', '🏠 Vacation Rentals'].map(item => 
+                                    `<button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors text-sm" onclick="toggleSelect(this)">${item}</button>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'habits',
+                image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?q=80&w=1886&auto=format&fit=crop',
+                progress: 55,
+                template: `
+                     <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-10 text-3xl leading-tight font-semibold tracking-tight text-balance sm:mb-14 sm:text-4xl 2xl:text-5xl">What do you like to do?</h2>
+                            <div class="flex flex-col gap-14">
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">What best describes your travel spending habits?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>💵️ Budget</span><span>💎 Luxurious</span></div>
+                                </div>
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">Would you rather get an early start or stay out late?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>🐦 Early bird</span><span>🦉 Night owl</span></div>
+                                </div>
+                                <div>
+                                    <div class="text-md mb-4 font-semibold text-pretty sm:text-lg">Do you have an independent streak or seek camaraderie?</div>
+                                    <div class="interactive-slider relative flex w-full items-center select-none h-8 cursor-pointer" data-value="50">
+                                        <div class="bg-gray-4 relative flex-1 rounded-full h-2 w-full"></div>
+                                        <div class="slider-thumb absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-background border-[3px] border-foreground rounded-full shadow-xl transition-transform active:scale-95"></div>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm font-medium text-gray-600"><span>🧍Independent</span><span>🎉 Social</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'dining',
+                image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop',
+                progress: 66,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl 2xl:text-5xl">What type of dining experiences do you usually look for?</h2>
+                            <p class="text-md text-gray-600">Select any of the following or add your own.</p>
+                            <div class="mt-10 flex flex-wrap gap-3">
+                                ${['🍽️ Fine Dining & Gourmet', '🍢 Local Street Food', '🥐 Cafes/Bistros', '👪 Family Restaurants', '🥗 Vegetarian / Vegan', '🚚 Food Trucks', '🥘 Ethnic Cuisine', '🌾 Farm-to-Table', '🍔 Fast Casual', '🍺 Pub / Tavern', '🍰 Bakeries', '☕ Coffee Shops'].map(item => 
+                                    `<button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors text-sm" onclick="toggleSelect(this)">${item}</button>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'interests',
+                image: 'https://images.unsplash.com/photo-1527631746610-bca00a040d60?q=80&w=1887&auto=format&fit=crop',
+                progress: 77,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl 2xl:text-5xl">What are your favorite things to do while traveling?</h2>
+                            <p class="text-md text-gray-600">Select any of the following.</p>
+                            <div class="mt-10 flex flex-wrap gap-3">
+                                ${['🏖 Beach', '🥾 Hiking', '🧗‍ Adventure Sports', '🎭 Theater', '🖼 Museums', '🏰 Historical Tours', '🧖 Spa / Wellness', '📸 Photography', '🍳 Cooking Classes', '🍷 Wine Tasting', '🛍️ Shopping', '🏄 Water Sports', '🚢 Cruises', '🚴 Cycling', '🤝 Volunteering', '🐾 Wildlife'].map(item => 
+                                    `<button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors text-sm" onclick="toggleSelect(this)">${item}</button>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'traveltype',
+                image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=2070&auto=format&fit=crop',
+                progress: 88,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h2 class="mb-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl 2xl:text-5xl">What describes you as a traveler?</h2>
+                            <p class="text-md text-gray-600">Select up to 3 travel types.</p>
+                            <div class="mt-10 flex flex-wrap gap-3">
+                                ${['👨 The Family Vacationer', '🎉 The Social Butterfly', '🏖 The Beach Lover', '🏛 The Cultural Explorer', '🏙 The Urban Explorer', '🎪 The Festival Goer', '🚢 The Cruise Enthusiast', '🕺 The Party Goer', '🧘 The Wellness Guru', '🛀 The Spa Seeker'].map(item => 
+                                    `<button class="select-btn border border-gray-300 px-4 py-2 rounded-full font-medium hover:border-black transition-colors text-sm" onclick="toggleSelect(this)">${item}</button>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Next', backText: 'Back' }
+            },
+            {
+                id: 'result',
+                image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070&auto=format&fit=crop', 
+                progress: 100,
+                template: `
+                    <div class="@container flex flex-1 flex-col px-[var(--container-pad)] sm:px-14 animate-fade-in">
+                        <div class="pt-7 pb-10 sm:pt-16">
+                            <h1 class="text-3xl font-semibold text-balance sm:text-4xl sm:tracking-tight 2xl:text-5xl">Playful Sociable Explorer</h1>
+                            <div class="prose mt-6 mb-5 leading-relaxed font-semibold text-pretty text-gray-800">
+                                <p>I love spending quality time with my family in fun, lively environments and making new friends during engaging group activities, especially in the evenings.</p>
+                            </div>
+                            <div class="text-gray-600 leading-relaxed space-y-4">
+                                <p>I thrive on sharing joyous experiences with my family, and I’m always drawn toward activities that let us laugh, play, and explore together. The best memories for me come from connecting with others, whether in group games, playful festivals, or friendly evening gatherings.</p>
+                                <p>Evenings are my favorite time to unwind and engage, as the world feels magical when lights twinkle and laughter fills the air. I enjoy places that offer energetic, sociable settings—maybe a playground festival or a family-friendly evening parade.</p>
+                            </div>
+                            <div class="h-px w-full bg-gray-200 my-7"></div>
+                            <h2 class="mb-4 text-lg leading-tight font-semibold">You might want to ask</h2>
+                            <ul class="text-md flex flex-col gap-2">
+                                ${['What family-friendly resorts offer lively evening events?', 'Destinations for fun group activities?', 'Accommodations with communal spaces?', 'Tours that combine adventure with bonding?'].map(q => 
+                                    `<li class="group hover:bg-subtle p-3 rounded-lg flex items-center justify-between cursor-pointer border border-transparent hover:border-gray-200 transition-all">
+                                        <span class="text-gray-700">${q}</span>
+                                        <span class="text-gray-400 group-hover:text-black">→</span>
+                                    </li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                footer: { showTime: false, nextText: 'Start chatting', backText: 'Back' }
+            }
+        ];
+
+        let currentStepIndex = 0;
+
+        function render() {
+            const step = steps[currentStepIndex];
+            
+            // 1. Update Image (Improved Logic to prevent flicker)
+            const imgEl = document.getElementById('hero-image');
+            
+            // Only update if source changes to avoid unnecessary reloads
+            if (imgEl.src !== step.image) {
+                // Preload image to ensure it's ready before showing
+                const tempImg = new Image();
+                tempImg.src = step.image;
+                tempImg.onload = () => {
+                    imgEl.style.opacity = '0'; // Fade out old
+                    setTimeout(() => {
+                        imgEl.src = step.image; // Switch src
+                        imgEl.onload = () => {
+                            imgEl.style.opacity = '1'; // Fade in new
+                        }
+                        // Fallback if cached and onload doesn't fire as expected in some browsers
+                        if (imgEl.complete) {
+                             imgEl.style.opacity = '1';
+                        }
+                    }, 300); // Wait for fade out
+                };
+            } else {
+                 imgEl.style.opacity = '1';
+            }
+
+            // 2. Update Top Controls (Save and Exit button removed)
+            const topControls = document.getElementById('top-controls');
+            topControls.innerHTML = '';
+
+            // 3. Update Main Content
+            const contentContainer = document.getElementById('app-content');
+            
+            let footerHTML = `
+                <div class="bg-background split:px-7 sticky bottom-0 rounded-t-2xl px-[var(--container-pad)] pt-4 transition-shadow duration-300 border-t border-gray-100/50 pb-6 z-10">
+                    <div class="bg-gray-3 relative h-1.5 rounded-full overflow-hidden w-full mb-4">
+                        <div class="bg-gray-12 absolute inset-y-0 rounded-full transition-all duration-700 ease-out" style="width: ${step.progress}%;"></div>
+                    </div>
+                    <div class="flex justify-end items-center gap-2.5 py-2">
+            `;
+
+            if (step.footer.showTime) {
+                footerHTML += `
+                    <div class="mr-auto">
+                        <button class="flex items-center gap-2 text-gray-500 text-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>7 minutes</span>
+                        </button>
+                    </div>
+                `;
+            } else if (step.footer.backText) {
+                footerHTML += `
+                     <div class="mr-auto">
+                        <button onclick="handleBack()" class="hover:bg-gray-100 text-foreground px-6 py-3 rounded-full font-medium transition-colors">
+                            ${step.footer.backText}
+                        </button>
+                    </div>
+                `;
+            } else {
+                 footerHTML += `<div class="mr-auto"></div>`;
+            }
+
+            footerHTML += `
+                    <button onclick="handleNext()" class="bg-primary text-primary-foreground hover:bg-primary-hover active:scale-[.96] transition-transform text-base h-[var(--button-lg-size)] px-[var(--button-lg-px)] min-w-[10em] rounded-full font-medium shadow-xl shadow-gray-200">
+                        ${step.footer.nextText}
+                    </button>
+                </div>
+            </div>`;
+
+            contentContainer.innerHTML = step.template + footerHTML;
+            document.getElementById('quiz-scroll-container').scrollTop = 0;
+            
+            // Initialize sliders after rendering content
+            initSliders();
+        }
+
+        // --- Slider Logic ---
+        function initSliders() {
+            const sliders = document.querySelectorAll('.interactive-slider');
+            
+            sliders.forEach(slider => {
+                const thumb = slider.querySelector('.slider-thumb');
+                
+                function updateSlider(clientX) {
+                    const rect = slider.getBoundingClientRect();
+                    let x = clientX - rect.left;
+                    // Clamp value
+                    if (x < 0) x = 0;
+                    if (x > rect.width) x = rect.width;
+                    
+                    // Move thumb
+                    thumb.style.left = `${x}px`;
+                    thumb.style.transform = `translateX(-50%)`;
+                    
+                    // Optional: Update data attribute or hidden input
+                    // const percentage = Math.round((x / rect.width) * 100);
+                    // slider.dataset.value = percentage;
+                }
+
+                function onMouseDown(e) {
+                    updateSlider(e.clientX);
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                }
+
+                function onMouseMove(e) {
+                    updateSlider(e.clientX);
+                }
+
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+                
+                // Touch support
+                function onTouchStart(e) {
+                    updateSlider(e.touches[0].clientX);
+                    document.addEventListener('touchmove', onTouchMove, { passive: false });
+                    document.addEventListener('touchend', onTouchEnd);
+                }
+
+                function onTouchMove(e) {
+                    e.preventDefault(); // Prevent scrolling while dragging
+                    updateSlider(e.touches[0].clientX);
+                }
+
+                function onTouchEnd() {
+                    document.removeEventListener('touchmove', onTouchMove);
+                    document.removeEventListener('touchend', onTouchEnd);
+                }
+
+                slider.addEventListener('mousedown', onMouseDown);
+                slider.addEventListener('touchstart', onTouchStart, { passive: false });
+            });
+        }
+
+        // --- Event Handlers ---
+
+        function handleNext() {
+            if (currentStepIndex < steps.length - 1) {
+                currentStepIndex++;
+                render();
+            } else {
+                // Redirect to index.html and open chat
+                window.location.href = 'index.html?openChat=true';
+            }
+        }
+
+        function handleBack() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                render();
+            }
+        }
+
+        window.toggleSelect = function(btn) {
+            btn.classList.toggle('btn-selected');
+        }
+
+        render();
+
+    </script>
+</body>
+</html>

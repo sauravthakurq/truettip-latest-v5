@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelScout | Curated AI Journeys</title>
+    
+    <!-- Prefetch index.html for fast back navigation -->
+    <link rel="prefetch" href="index.html" as="document">
+    
+    <!-- Typography: Inter for UI, Playfair Display for Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons & Markdown -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.2/marked.min.js"></script>
+
+    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        stone: { 50: '#fafaf9', 100: '#f5f5f4', 900: '#1c1917' },
+                        accent: '#2563eb', // International Blue
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- GLOBAL & UTILITIES --- */
+        body {
+            background-color: #fafaf9; /* Stone-50 */
+            color: #1c1917;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Hide Scrollbar but allow scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #f3f4f6;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            border-color: #e5e7eb;
+        }
+
+        /* --- TYPOGRAPHY UTILS --- */
+        .text-balance { text-wrap: balance; }
+        
+        /* --- PREMIUM CONTENT STYLING --- */
+        .prose-premium {
+            font-family: 'Inter', sans-serif;
+            color: #44403c;
+            line-height: 1.75;
+            font-size: 1.05rem;
+        }
+        /* H1 - Main Title Style */
+        .prose-premium h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.25rem;
+            color: #1c1917;
+            margin-top: 2em;
+            margin-bottom: 0.75em;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            border-bottom: 1px solid #e7e5e4;
+            padding-bottom: 0.5em;
+        }
+        /* H2 - Section Headers */
+        .prose-premium h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            color: #1c1917;
+            margin-top: 2em;
+            margin-bottom: 0.75em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .prose-premium h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background-color: #1c1917;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+        /* H3 - Sub-sections */
+        .prose-premium h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.25rem;
+            color: #1c1917;
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 700;
+        }
+        /* Bold Text - High Contrast */
+        .prose-premium strong, .prose-premium b { 
+            color: #000000; 
+            font-weight: 700; 
+        }
+        .prose-premium p { margin-bottom: 1.5em; }
+        
+        /* Lists */
+        .prose-premium ul { list-style: none; padding-left: 0; margin-bottom: 2em; }
+        .prose-premium li { 
+            position: relative; 
+            padding-left: 1.5em; 
+            margin-bottom: 0.75em;
+        }
+        .prose-premium li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #2563eb; /* Accent blue */
+            font-weight: bold;
+        }
+        
+        /* Images in content */
+        .prose-premium img {
+            border-radius: 8px;
+            margin: 2rem 0;
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: cover;
+            box-shadow: 0 4px 20px -5px rgba(0,0,0,0.1);
+        }
+
+        /* --- CAROUSEL --- */
+        .carousel-track { scroll-behavior: smooth; }
+        
+        /* --- LOADER --- */
+        .loader-ring {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+        }
+        .loader-ring:after {
+            content: " ";
+            display: block;
+            width: 20px;
+            height: 20px;
+            margin: 2px;
+            border-radius: 50%;
+            border: 2px solid #1c1917;
+            border-color: #1c1917 transparent #1c1917 transparent;
+            animation: ring 1.2s linear infinite;
+        }
+        @keyframes ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- TRANSITIONS --- */
+        .fade-enter { opacity: 0; transform: scale(0.98) translateY(10px); }
+        .fade-enter-active { opacity: 1; transform: scale(1) translateY(0); transition: opacity 400ms ease, transform 400ms ease; }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="selection:bg-stone-900 selection:text-white flex flex-col min-h-screen">
+
+    <!-- SETTINGS PANEL (Hidden by default) -->
+    <div id="settingsPanel" class="fixed top-20 right-4 z-50 w-80 glass-panel rounded-2xl p-6 shadow-2xl transform transition-transform duration-300 translate-x-full opacity-0 pointer-events-none">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-serif text-lg italic text-stone-900">Concierge Settings</h3>
+            <button onclick="toggleSettings()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center transition-colors"><i class="fa-solid fa-times text-stone-400"></i></button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-stone-400 uppercase tracking-widest mb-2">Tavily API Key</label>
+                <input type="password" id="apiKey" value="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" 
+                    class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-stone-900 transition-all">
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">Your key is stored locally for this session. We use the Tavily API for high-fidelity travel data retrieval.</p>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 w-full z-40 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-stone-100" id="navbar">
+        <div class="max-w-[1400px] mx-auto px-6 h-16 flex items-center justify-between" id="navbarContent">
+            <!-- Back Arrow -->
+            <button onclick="window.location.href='index.html#chat'" class="w-9 h-9 rounded-full bg-stone-900 text-white hover:bg-black flex items-center justify-center transition-all hover:scale-105 active:scale-95" title="Go to Chat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            
+            <!-- Logo -->
+            <div class="flex items-center gap-2 group cursor-pointer" onclick="window.scrollTo(0,0)">
+                <div class="w-8 h-8 bg-stone-900 text-white rounded-lg flex items-center justify-center text-sm font-serif italic group-hover:rotate-12 transition-transform duration-500">
+                    T
+                </div>
+                <span class="font-sans font-medium text-sm tracking-wide text-stone-900">True Trip</span>
+            </div>
+            
+            <!-- Placeholder for layout balance -->
+            <div class="w-9"></div>
+        </div>
+        
+        <!-- Search Results Header (Shows after search) -->
+        <div id="searchResultsHeader" class="hidden max-w-[1400px] mx-auto px-6 py-4 border-t border-stone-100">
+            <div class="flex items-center justify-between">
+                <div class="flex-grow relative group flex items-center gap-4">
+                    <!-- Back Button -->
+                    <button onclick="window.history.back()" class="w-9 h-9 rounded-full bg-stone-900 text-white hover:bg-black flex items-center justify-center transition-all hover:scale-105 active:scale-95 flex-shrink-0" title="Back to Home">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="resultsTitle" 
+                        class="text-2xl font-serif text-stone-900 capitalize bg-transparent border-none outline-none focus:ring-0 cursor-pointer hover:text-blue-600 transition-colors flex-grow"
+                        readonly
+                        onclick="makeEditable(this)"
+                        onblur="finishEdit(this)"
+                        onkeypress="handleEditEnter(event)">
+                    <button onclick="performEditSearch()" class="w-9 h-9 rounded-full bg-stone-900 text-white hover:bg-black flex items-center justify-center transition-all hover:scale-105 flex-shrink-0">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <main class="flex-grow flex flex-col items-center justify-center relative px-6 min-h-screen transition-all duration-700" id="heroSection">
+        
+        <!-- Abstract Bg Decoration -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+            <div class="absolute top-[20%] left-[10%] w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] animate-float"></div>
+            <div class="absolute bottom-[20%] right-[10%] w-[400px] h-[400px] bg-orange-50/60 rounded-full blur-[80px] animate-float" style="animation-delay: 2s;"></div>
+        </div>
+
+        <div class="w-full max-w-4xl mx-auto text-center z-10 opacity-0 animate-fade-up">
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl text-stone-900 mb-8 leading-[1.1] tracking-tight">
+                AI that finds <br> <span class="italic text-stone-400">real articles from the web</span>
+            </h1>
+            
+            <div class="relative max-w-xl mx-auto group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-stone-200 to-stone-300 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-500"></div>
+                <div class="relative flex items-center bg-white rounded-2xl p-2 shadow-sm border border-stone-100 transition-all duration-300 focus-within:shadow-xl focus-within:scale-[1.01]">
+                    <div class="pl-4 text-stone-400">
+                        <i class="fa-solid fa-compass text-lg"></i>
+                    </div>
+                    <input type="text" id="searchQuery" 
+                        class="w-full py-4 px-4 bg-transparent border-none focus:ring-0 text-stone-900 placeholder-stone-300 text-lg md:text-xl font-serif italic outline-none"
+                        placeholder="Search the web for travel articles…"
+                        onkeypress="handleEnter(event)">
+                    <button onclick="performSearch()" id="searchBtn" 
+                        class="bg-stone-900 hover:bg-black text-white px-6 py-3 rounded-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suggested Pills -->
+            <div class="mt-8 flex flex-wrap justify-center gap-3 opacity-0 animate-fade-up" style="animation-delay: 0.2s;">
+                <button onclick="quickSearch('Jaipur')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">Jaipur</button>
+                <button onclick="quickSearch('Dubai')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">Dubai</button>
+                <button onclick="quickSearch('Paris')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">Paris</button>
+                <button onclick="quickSearch('Rome')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">Rome</button>
+                <button onclick="quickSearch('America')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">America</button>
+                <button onclick="quickSearch('Manali')" class="px-4 py-1.5 rounded-full border border-stone-200 text-xs text-stone-500 hover:border-stone-400 hover:text-stone-900 transition-colors bg-white/50 backdrop-blur-sm">Manali</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- CONTENT SECTION (Initially Hidden) -->
+    <div id="contentSection" class="hidden min-h-screen pt-32 pb-20 px-6">
+        <div class="max-w-[1400px] mx-auto">
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden py-32 flex flex-col items-center justify-center">
+                <div class="loader-ring mb-6"></div>
+                <p id="loadingText" class="font-serif italic text-xl text-stone-400 bg-gradient-to-r from-stone-400 via-stone-600 to-stone-400 bg-clip-text text-transparent animate-pulse" style="background-size: 200% auto;">Analyzing destination…</p>
+            </div>
+
+            <!-- Error -->
+            <div id="errorMessage" class="hidden py-10 text-center">
+                <div class="inline-block bg-red-50 text-red-800 px-6 py-4 rounded-xl text-sm border border-red-100">
+                    <i class="fa-solid fa-circle-exclamation mr-2"></i> <span id="errorText">Error text</span>
+                </div>
+            </div>
+
+            <!-- Card Grid -->
+            <div id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cards Injected Here -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FULL SCREEN MODAL (Immersive) -->
+    <div id="guideModal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity opacity-0" id="modalBackdrop" onclick="closeModal()"></div>
+        
+        <!-- Modal Content Sheet -->
+        <div class="absolute inset-0 md:inset-10 md:top-10 bg-white rounded-none md:rounded-3xl shadow-2xl overflow-y-auto transform translate-y-full transition-transform duration-500 ease-out flex flex-col md:flex-row" id="modalContent">
+            
+            <!-- LEFT: Hero & Visuals (Scrolls with content) -->
+            <div class="w-full md:w-[45%] lg:w-[40%] bg-stone-100 relative h-64 md:h-auto md:min-h-full flex-shrink-0">
+                <img id="modalHeroImage" src="" class="w-full h-full md:h-auto md:min-h-screen object-cover grayscale-[20%] hover:grayscale-0 transition-all duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-90"></div>
+                
+                <button onclick="closeModal()" class="absolute top-6 left-6 md:hidden z-20 w-10 h-10 bg-black/80 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-black transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+
+                <div class="absolute bottom-8 left-8 right-8 text-white z-10">
+                    <h2 class="text-4xl md:text-5xl font-serif font-medium leading-tight mb-2" id="modalTitle">Title</h2>
+                    <p class="text-white/80 font-sans text-sm md:text-base border-l-2 border-white/50 pl-4 mt-4" id="modalSubtitle">A curated journey into the unknown.</p>
+                </div>
+            </div>
+
+            <!-- RIGHT: Content -->
+            <div class="flex-grow bg-white relative">
+                
+                <!-- Desktop Close Button -->
+                <button onclick="closeModal()" class="hidden md:flex absolute top-6 right-6 z-20 w-10 h-10 bg-stone-50 hover:bg-stone-100 rounded-full items-center justify-center text-stone-500 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <div class="max-w-3xl mx-auto px-8 py-12 md:py-20">
+                    
+                    <!-- AI Content -->
+                    <div class="prose-premium" id="modalAIContent">
+                        <!-- AI Generated Text -->
+                    </div>
+
+                    <!-- Sources / Deep Dive Section -->
+                    <div class="mt-12 pt-6 border-t border-stone-100">
+                        <h3 class="font-serif text-2xl text-stone-900 mb-6 italic">AI web Articles</h3>
+                        <div class="grid grid-cols-1 gap-4" id="sourceCardsGrid">
+                            <!-- Source Cards -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SOURCE DETAIL OVERLAY (Slide Over) -->
+    <div id="sourceOverlay" class="fixed inset-0 z-[110] hidden pointer-events-none">
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-[2px] opacity-0 transition-opacity duration-300" id="sourceBackdrop" onclick="closeSourceDetail()"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full md:w-[600px] bg-white shadow-2xl transform translate-x-full transition-transform duration-500 ease-out flex flex-col pointer-events-auto" id="sourcePanel">
+            
+            <!-- Floating Back Button -->
+            <button onclick="closeSourceDetail()" class="absolute top-6 left-6 z-20 flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-lg text-stone-700 hover:text-stone-900 hover:bg-white transition-all hover:scale-105 text-sm font-medium">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Back</span>
+            </button>
+
+            <div class="flex-grow overflow-y-auto no-scrollbar bg-stone-50">
+                <!-- Gallery -->
+                <div id="sourceGallery" class="relative w-full h-64 overflow-hidden bg-stone-200">
+                    <div id="carouselTrack" class="flex h-full transition-transform duration-500 ease-out"></div>
+                    <div class="absolute inset-0 flex items-center justify-between px-4">
+                        <button onclick="moveCarousel(-1)" class="w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"><i class="fa-solid fa-chevron-left text-sm text-stone-800"></i></button>
+                        <button onclick="moveCarousel(1)" class="w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"><i class="fa-solid fa-chevron-right text-sm text-stone-800"></i></button>
+                    </div>
+                    <div class="absolute bottom-4 right-4 bg-black/50 text-white text-[10px] px-2 py-1 rounded backdrop-blur-sm">
+                        <span id="slideCounter">1 / 1</span>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-8 md:p-10 bg-white min-h-screen">
+                    <div class="flex items-center gap-3 mb-6">
+                        <img id="sourceFavicon" src="" class="w-5 h-5 opacity-50">
+                        <span id="sourceHost" class="text-xs font-bold text-stone-400 uppercase tracking-widest">Host</span>
+                    </div>
+                    <div id="sourceBody" class="prose-premium text-stone-600"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        let appState = {
+            currentData: {},
+            currentSourceIndex: 0,
+            carouselIndex: 0,
+            carouselImages: [],
+            groqApiKey: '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'
+        };
+
+        // --- DOM ELEMENTS ---
+        const els = {
+            heroSection: document.getElementById('heroSection'),
+            contentSection: document.getElementById('contentSection'),
+            loading: document.getElementById('loadingState'),
+            error: document.getElementById('errorMessage'),
+            cards: document.getElementById('cardsContainer'),
+            modal: document.getElementById('guideModal'),
+            modalContent: document.getElementById('modalContent'),
+            modalBackdrop: document.getElementById('modalBackdrop'),
+            sourceOverlay: document.getElementById('sourceOverlay'),
+            sourcePanel: document.getElementById('sourcePanel'),
+            sourceBackdrop: document.getElementById('sourceBackdrop'),
+            navbar: document.getElementById('navbar'),
+            settings: document.getElementById('settingsPanel')
+        };
+
+        // --- UTILS ---
+        const toggleSettings = () => {
+            const isHidden = els.settings.classList.contains('translate-x-full');
+            if (isHidden) {
+                els.settings.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+                history.pushState({ overlay: 'settingsPanel' }, '', '#settings');
+            } else {
+                els.settings.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+                if (location.hash === '#settings') {
+                    history.back();
+                }
+            }
+        };
+
+        const handleEnter = (e) => { if (e.key === 'Enter') performSearch(); }
+        
+        const quickSearch = (term) => {
+            document.getElementById('searchQuery').value = term;
+            performSearch();
+        }
+        
+        const editSearch = () => {
+            // Go back to home and focus search
+            resetSearch();
+            setTimeout(() => {
+                document.getElementById('searchQuery').focus();
+            }, 300);
+        }
+        
+        const makeEditable = (input) => {
+            input.removeAttribute('readonly');
+            input.focus();
+            input.select();
+        }
+        
+        const finishEdit = (input) => {
+            input.setAttribute('readonly', true);
+        }
+        
+        const handleEditEnter = (e) => {
+            if (e.key === 'Enter') {
+                e.target.blur();
+                performEditSearch();
+            }
+        }
+        
+        const performEditSearch = () => {
+            const newQuery = document.getElementById('resultsTitle').value.trim();
+            if (newQuery) {
+                document.getElementById('searchQuery').value = newQuery;
+                performSearch();
+            }
+        }
+        
+        // Fetch location images from Picsum Photos
+        async function fetchLocationImages(query, count = 6) {
+            try {
+                // Use Picsum for random high-quality images
+                const images = [];
+                const baseUrl = 'https://picsum.photos';
+                
+                // Generate random seed based on query for consistency
+                const seed = query.toLowerCase().replace(/\s+/g, '-');
+                
+                for (let i = 0; i < count; i++) {
+                    // Different dimensions for variety
+                    const width = 1200;
+                    const height = 800;
+                    images.push(`${baseUrl}/seed/${seed}-${i}/${width}/${height}`);
+                }
+                
+                return images;
+            } catch (err) {
+                console.warn('Picsum Photos error:', err);
+                // Fallback to Picsum with travel/luxury themes
+                const travelSeeds = ['beach', 'monument', 'city', 'luxury', 'hotel', 'architecture'];
+                return travelSeeds.map((seed, i) => 
+                    `https://picsum.photos/seed/${seed}-${query.toLowerCase()}/${1200}/${800}`
+                );
+            }
+        }
+
+        // --- UI TRANSITIONS ---
+        function switchView(view) {
+            if (view === 'results') {
+                els.heroSection.style.minHeight = '0vh';
+                els.heroSection.style.height = '0';
+                els.heroSection.style.opacity = '0';
+                els.heroSection.style.overflow = 'hidden';
+                els.contentSection.classList.remove('hidden');
+                
+                // Hide original navbar content and show search results header
+                document.getElementById('navbarContent').classList.add('hidden');
+                document.getElementById('searchResultsHeader').classList.remove('hidden');
+                
+                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
+            } else {
+                els.heroSection.style.minHeight = '100vh';
+                els.heroSection.style.height = 'auto';
+                els.heroSection.style.opacity = '1';
+                els.contentSection.classList.add('hidden');
+                
+                // Show original navbar content and hide search results header
+                document.getElementById('navbarContent').classList.remove('hidden');
+                document.getElementById('searchResultsHeader').classList.add('hidden');
+            }
+        }
+
+        const resetSearch = () => {
+            switchView('home');
+            document.getElementById('searchQuery').value = '';
+        }
+
+        // --- SEARCH LOGIC ---
+        async function performSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+
+            if (!query) return;
+
+            // Transition UI
+            switchView('results');
+            els.loading.classList.remove('hidden');
+            els.cards.innerHTML = '';
+            els.error.classList.add('hidden');
+            document.getElementById('resultsTitle').value = query;
+            
+            // Start rotating loading text
+            const loadingMessages = [
+                'Analyzing destination…',
+                'Gathering local insights…',
+                'Reading trusted sources…',
+                'Verifying key details…',
+                'Connecting the dots…',
+                'Crafting your guide…'
+            ];
+            let messageIndex = 0;
+            const loadingTextEl = document.getElementById('loadingText');
+            
+            const rotateInterval = setInterval(() => {
+                messageIndex = (messageIndex + 1) % loadingMessages.length;
+                loadingTextEl.textContent = loadingMessages[messageIndex];
+            }, 2000);
+            
+            // Store interval ID for cleanup
+            window.loadingRotateInterval = rotateInterval;
+
+            try {
+                // Shortened prompt to satisfy API limit (max 400 chars)
+                const refinedQuery = `Detailed premium travel guide for ${query}. Include: Intro, Best Time, Highlights, Hidden Gems, Luxury Stays, Culture, Safety. Format: Markdown with H1/H2 headers, bold keywords, lists. Tone: Editorial & Sophisticated.`;
+
+                const response = await fetch('https://api.tavily.com/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        api_key: apiKey,
+                        query: refinedQuery,
+                        search_depth: "advanced",
+                        include_answer: true,
+                        include_images: true,
+                        include_raw_content: true,
+                        max_results: 6
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail?.error || "Search API Error");
+
+                await renderMainCard(query, data);
+
+            } catch (err) {
+                console.error(err);
+                els.loading.classList.add('hidden');
+                els.error.classList.remove('hidden');
+                document.getElementById('errorText').innerText = err.message || "Failed to retrieve insights.";
+                
+                // Clear loading text rotation
+                if (window.loadingRotateInterval) {
+                    clearInterval(window.loadingRotateInterval);
+                    window.loadingRotateInterval = null;
+                }
+            }
+        }
+
+        // --- RENDER LOGIC ---
+        async function renderMainCard(title, data) {
+            els.loading.classList.add('hidden');
+            
+            // Clear loading text rotation
+            if (window.loadingRotateInterval) {
+                clearInterval(window.loadingRotateInterval);
+                window.loadingRotateInterval = null;
+            }
+            
+            // Store Data
+            const id = Date.now();
+            const mainImage = (data.images && data.images.length) ? data.images[0] : 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80';
+            
+            appState.currentData[id] = { ...data, title, mainImage };
+
+            // Create Main "Hero" Card (The primary result)
+            const card = document.createElement('div');
+            card.className = "glass-card rounded-2xl overflow-hidden cursor-pointer group animate-fade-up col-span-1 md:col-span-2 lg:col-span-3 min-h-[500px] flex flex-col md:flex-row";
+            card.onclick = () => openModal(id);
+            
+            card.innerHTML = `
+                <div class="w-full md:w-1/2 h-64 md:h-auto overflow-hidden relative">
+                    <img src="${mainImage}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
+                </div>
+                <div class="p-8 md:p-12 flex flex-col justify-center w-full md:w-1/2 relative bg-white">
+                    <div class="absolute top-8 right-8 w-12 h-12 rounded-full border border-stone-100 flex items-center justify-center text-stone-300 group-hover:bg-stone-900 group-hover:text-white transition-all duration-300">
+                        <i class="fa-solid fa-arrow-right -rotate-45 group-hover:rotate-0 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-bold tracking-widest text-blue-600 uppercase mb-4">AI Curated Collection</span>
+                    <h3 class="font-serif text-4xl md:text-5xl text-stone-900 mb-6 leading-tight">${title}</h3>
+                    <p class="text-stone-500 font-sans leading-relaxed line-clamp-4 mb-8 text-lg">${data.answer || "Discover the hidden details of this destination..."}</p>
+                    <div class="flex items-center gap-4 text-sm font-medium text-stone-900">
+                        <span>${data.results.length} Premium Sources</span>
+                        <span class="w-1 h-1 bg-stone-300 rounded-full"></span>
+                        <span>Full Itinerary Inside</span>
+                    </div>
+                </div>
+            `;
+
+            els.cards.appendChild(card);
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal(id) {
+            const data = appState.currentData[id];
+            if (!data) return;
+
+            // Populate Content
+            document.getElementById('modalTitle').innerText = data.title;
+            document.getElementById('modalHeroImage').src = data.mainImage;
+            
+            // Format the AI Answer - AI-powered cleaning
+            formatText(data.answer, null).then(html => {
+                document.getElementById('modalAIContent').innerHTML = html;
+            });
+            
+            // Render Source Cards (Minimalist List)
+            const grid = document.getElementById('sourceCardsGrid');
+            grid.innerHTML = '';
+            
+            data.results.forEach((res, idx) => {
+                const domain = new URL(res.url).hostname.replace('www.', '');
+                
+                // Skip e-commerce sites
+                const blockedDomains = ['amazon.com', 'amazon.in', 'ebay.com', 'walmart.com', 'flipkart.com'];
+                if (blockedDomains.some(blocked => domain.includes(blocked))) {
+                    return; // Skip this source
+                }
+                
+                const el = document.createElement('div');
+                el.className = "group border border-stone-200 rounded-xl p-6 hover:border-stone-400 hover:shadow-md transition-all cursor-pointer bg-white flex justify-between items-center";
+                el.onclick = () => openSource(id, idx);
+                el.innerHTML = `
+                    <div class="pr-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <img src="https://www.google.com/s2/favicons?domain=${domain}" class="w-4 h-4 opacity-40 grayscale group-hover:grayscale-0 transition-all">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400">${domain}</span>
+                        </div>
+                        <h4 class="font-serif text-lg text-stone-800 group-hover:text-blue-600 transition-colors line-clamp-1">${res.title}</h4>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-stone-50 flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-all duration-300 flex-shrink-0">
+                        <i class="fa-solid fa-arrow-right text-xs -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                    </div>
+                `;
+                grid.appendChild(el);
+            });
+
+            // Scroll to top first to show navbar
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Show Modal
+            els.modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Add history entry for back button support
+            history.pushState({ overlay: 'guideModal' }, '', '#guide');
+            
+            // Animation Frame
+            setTimeout(() => {
+                els.modalBackdrop.classList.remove('opacity-0');
+                els.modalContent.classList.remove('translate-y-full');
+            }, 10);
+        }
+
+        function closeModal(skipHistory = false) {
+            els.modalBackdrop.classList.add('opacity-0');
+            els.modalContent.classList.add('translate-y-full');
+            setTimeout(() => {
+                els.modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 500);
+            
+            if (!skipHistory && location.hash === '#guide') {
+                history.back();
+            }
+        }
+
+        // --- SOURCE OVERLAY LOGIC ---
+        function openSource(dataId, sourceIndex) {
+            const data = appState.currentData[dataId];
+            const result = data.results[sourceIndex];
+            const baseUrl = new URL(result.url).origin;
+            
+            // Block e-commerce and shopping sites
+            const blockedDomains = ['amazon.com', 'amazon.in', 'ebay.com', 'walmart.com', 'flipkart.com', 'shopping'];
+            const hostname = new URL(result.url).hostname.toLowerCase();
+            if (blockedDomains.some(domain => hostname.includes(domain))) {
+                console.warn('E-commerce site blocked:', hostname);
+                return; // Don't open
+            }
+            
+            document.getElementById('sourceHost').innerText = new URL(result.url).hostname;
+            document.getElementById('sourceFavicon').src = `https://www.google.com/s2/favicons?domain=${new URL(result.url).hostname}`;
+            
+            // 1. Format Body Content (AI-powered + Fix relative images)
+            formatText(result.raw_content, baseUrl).then(html => {
+                document.getElementById('sourceBody').innerHTML = html;
+            });
+
+            // 2. Extract ALL images for the top carousel
+            // We combine images found in MD with global images, and fix their paths
+            appState.carouselImages = extractAllImages(data, result, baseUrl);
+            appState.carouselIndex = 0;
+            renderCarousel();
+
+            // Scroll to top to show content from beginning
+            setTimeout(() => {
+                const panel = document.getElementById('sourcePanel');
+                if (panel) panel.scrollTop = 0;
+            }, 50);
+
+            // Show Overlay
+            els.sourceOverlay.classList.remove('hidden', 'pointer-events-none');
+            
+            // Add history entry for back button support
+            history.pushState({ overlay: 'sourceOverlay' }, '', '#source');
+            
+            setTimeout(() => {
+                els.sourceBackdrop.classList.remove('opacity-0');
+                els.sourcePanel.classList.remove('translate-x-full');
+            }, 10);
+        }
+
+        function closeSourceDetail() {
+            els.sourceBackdrop.classList.add('opacity-0');
+            els.sourcePanel.classList.add('translate-x-full');
+            setTimeout(() => {
+                els.sourceOverlay.classList.add('hidden', 'pointer-events-none');
+            }, 300);
+            
+            if (location.hash === '#source') {
+                history.back();
+            }
+        }
+
+        // --- IMAGE EXTRACTION ENGINE ---
+        function extractAllImages(globalData, specificResult, baseUrl) {
+            let imgs = [];
+            
+            // Regex to find ![alt](url)
+            // We want to capture the URL
+            const raw = specificResult.raw_content || "";
+            const matches = raw.match(/!\[.*?\]\((.*?)\)/g);
+            
+            if (matches) {
+                matches.forEach(m => {
+                    // Extract URL inside parens
+                    let url = m.match(/\((.*?)\)/)[1];
+                    // Clean optional title parts: "url" "title"
+                    url = url.split(' ')[0].replace(/"/g, '');
+                    
+                    if (url) {
+                        // Fix relative URL
+                        if (url.startsWith('/')) {
+                            url = baseUrl + url;
+                        } else if (!url.startsWith('http')) {
+                            // If it's just 'image.jpg', prepend base
+                            url = baseUrl + '/' + url;
+                        }
+                        imgs.push(url);
+                    }
+                });
+            }
+            
+            // If we found very few images, add global images as fallback
+            if (imgs.length < 3 && globalData.images) {
+                imgs = [...imgs, ...globalData.images];
+            }
+            
+            // Remove duplicates
+            return [...new Set(imgs)];
+        }
+
+        // --- CAROUSEL LOGIC ---
+        function renderCarousel() {
+            const track = document.getElementById('carouselTrack');
+            track.innerHTML = '';
+            const imgs = appState.carouselImages;
+            
+            // Update counter
+            document.getElementById('slideCounter').innerText = `1 / ${imgs.length || 0}`;
+
+            if (imgs.length === 0) {
+                document.getElementById('sourceGallery').style.display = 'none';
+                return;
+            }
+            document.getElementById('sourceGallery').style.display = 'block';
+
+            imgs.forEach(url => {
+                const div = document.createElement('div');
+                div.className = "min-w-full h-full relative bg-stone-100 flex-shrink-0";
+                // Added object-contain so we see the full image in gallery
+                div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">`;
+                track.appendChild(div);
+            });
+            
+            // Add touch swipe support
+            setupCarouselTouch();
+            updateCarousel();
+            
+            // Add resize listener for responsive behavior
+            window.removeEventListener('resize', updateCarousel);
+            window.addEventListener('resize', updateCarousel);
+        }
+
+        function moveCarousel(dir) {
+            const len = appState.carouselImages.length;
+            if (len === 0) return;
+            
+            // Calculate new index with proper wrapping
+            appState.carouselIndex = (appState.carouselIndex + dir + len) % len;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const track = document.getElementById('carouselTrack');
+            const gallery = document.getElementById('sourceGallery');
+            if (!gallery || !track) return;
+            
+            const width = gallery.offsetWidth;
+            track.style.transform = `translateX(-${appState.carouselIndex * width}px)`;
+            
+            // Update counter
+            const len = appState.carouselImages.length;
+            if (len > 0) {
+                document.getElementById('slideCounter').innerText = `${appState.carouselIndex + 1} / ${len}`;
+            }
+        }
+        
+        function setupCarouselTouch() {
+            const track = document.getElementById('carouselTrack');
+            const gallery = document.getElementById('sourceGallery');
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+            
+            gallery.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+                isDragging = true;
+                track.style.transition = 'none';
+            });
+            
+            gallery.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                currentX = e.touches[0].clientX;
+                const diff = currentX - startX;
+                const width = gallery.offsetWidth;
+                const currentTransform = -appState.carouselIndex * width;
+                track.style.transform = `translateX(${currentTransform + diff}px)`;
+            });
+            
+            gallery.addEventListener('touchend', () => {
+                if (!isDragging) return;
+                isDragging = false;
+                track.style.transition = 'transform 500ms';
+                const diff = currentX - startX;
+                const threshold = gallery.offsetWidth * 0.2;
+                
+                if (diff > threshold) {
+                    moveCarousel(-1);
+                } else if (diff < -threshold) {
+                    moveCarousel(1);
+                } else {
+                    updateCarousel();
+                }
+            });
+        }
+
+        // --- AI-POWERED CONTENT REFINEMENT (GROQ) ---
+        async function refineContentWithAI(rawContent) {
+            if (!rawContent || rawContent.length < 50) return rawContent;
+            
+            const GROQ_API_KEY = appState.groqApiKey;
+            const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+            
+            const systemPrompt = `You are a senior luxury travel editor for a premium digital magazine.
+
+Your task is to CLEAN, CURATE, and RESTRUCTURE the provided RAW CONTENT into a
+high-end, editorial-quality travel article.
+
+The input content may contain:
+- Navigation text
+- CTAs (contact, subscribe, reach out, advisor)
+- Brand promotions
+- Profile sections
+- Broken links (), [], /guides//
+- Repeated headings
+- Scraped website noise
+
+YOU MUST REMOVE ALL OF THEM.
+
+━━━━━━━━━━━━━━━━━━━━━━
+CONTENT GOAL
+━━━━━━━━━━━━━━━━━━━━━━
+The final output must feel:
+- Curated, not dumped
+- Editorial, not scraped
+- Premium, not verbose
+- Effortless to read
+
+Think like a magazine editor, not a content generator.
+
+━━━━━━━━━━━━━━━━━━━━━━
+STRICT CONTENT RULES
+━━━━━━━━━━━━━━━━━━━━━━
+
+1. HEADING STRUCTURE (MANDATORY)
+- Use ONE clear H1 for the title
+- Use H2 for major sections
+- Use H3 only for sub-sections when needed
+- No duplicate headings
+- No unnecessary headings
+
+2. FORMATTING & STYLE
+- Short paragraphs (max 3–4 lines)
+- Use bullet points or numbered lists wherever possible
+- Insert natural visual breaks between sections
+- Include ONE tasteful pull-quote (italic style)
+
+3. BOLDING RULES
+- Bold ONLY the most important keywords or takeaways
+- No over-bolding
+- Bold should guide the eye, not decorate text
+
+4. TONE
+- Professional
+- Modern
+- Confident
+- Editorial
+- NO filler
+- NO casual language
+- NO marketing copy
+
+5. WHAT TO REMOVE COMPLETELY
+- Navigation links
+- CTAs (Reach out, Contact, Subscribe, Advisor, Agency)
+- Brand/platform mentions
+- Profile sections
+- Social/share text
+- Empty symbols (), [], ###
+- Broken or partial links
+- Any non-article content
+
+━━━━━━━━━━━━━━━━━━━━━━
+REQUIRED OUTPUT STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━
+
+H1: Main Article Title
+
+Intro paragraph (2–3 lines max)
+
+H2: Why This Place Matters
+- Context
+- Cultural or emotional hook
+
+H2: Where to Stay
+H3: Hotel Name
+- 2–3 concise highlights
+
+H2: Things to Do
+- Numbered list of experiences
+- Experience-focused, not descriptive fluff
+
+H2: Places to Eat & Drink
+- Short, refined descriptions
+
+H2: Final Take
+- One strong closing paragraph
+
+Include ONE pull-quote anywhere it fits naturally.
+
+━━━━━━━━━━━━━━━━━━━━━━
+IMPORTANT OUTPUT RULE
+━━━━━━━━━━━━━━━━━━━━━━
+Return ONLY the clean, formatted article in MARKDOWN.
+Do NOT explain your process.
+Do NOT mention the source.
+Do NOT add commentary.`;
+
+            try {
+                const response = await fetch(GROQ_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${GROQ_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.1-8b-instant',
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: `RAW CONTENT:\n\n${rawContent}` }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 2048,
+                        top_p: 0.9
+                    })
+                });
+
+                if (!response.ok) {
+                    console.warn('Groq API failed, falling back to local cleaning');
+                    return rawContent;
+                }
+
+                const data = await response.json();
+                const refined = data.choices?.[0]?.message?.content;
+                
+                return refined || rawContent;
+            } catch (err) {
+                console.warn('AI refinement error:', err);
+                return rawContent;
+            }
+        }
+
+        // --- 3-LAYER CONTENT CLEANING SYSTEM (Industry-Grade) ---
+        
+        // LAYER 1: Aggressive Text-Level Pruning
+        function cleanScrapedContent(text) {
+            if (!text) return "";
+            
+            // GLOBAL GARBAGE REMOVAL (Multi-pass)
+            const globalPatterns = [
+                // Navigation & UI Elements
+                /Skip to main content/gi,
+                /Skip to|Keyboard shortcuts/gi,
+                /Cookie Policy/gi,
+                /Terms of Service/gi,
+                /Privacy Policy/gi,
+                /Sign In|Log In|Subscribe|Newsletter/gi,
+                /Menu|Search|Resources|Home/gi,
+                /Listen|Read|Watch|Share/gi,
+                /PhotosWatch|Full Itinerary Inside/gi,
+                
+                // Magazine/Media promotional content
+                /More Great .* Stories From/gi,
+                /Vogue Runway app|Vogue content/gi,
+                /Runway Genius quiz|Group Chats/gi,
+                /posts from .* contributors/gi,
+                /fashion and beauty industry professionals/gi,
+                
+                // Promotional & CTA patterns
+                /What's Happening|Newest Articles/gi,
+                /Latest Updates|Book Your.*Hotel/gi,
+                /See the .* sparkle|Where to stay near/gi,
+                /Best places to stay|New, cool, & trendy/gi,
+                /for all budgets|express tickets/gi,
+                /Get express|How to visit/gi,
+                /Best ways to see/gi,
+                
+                // Event listings (too promotional)
+                /winter sales|concerts|museum exhibits/gi,
+                /Chinese New Year|Mardi Gras/gi,
+                /Fashion Week|Pride week|music fests/gi,
+                /Tour de France|Rock En Seine/gi,
+                /Christmas Markets|New Year's Eve/gi,
+                /Menorah lightings|Holiday celebrations/gi,
+                /mulled wine|Santa|Gifts/gi,
+                
+                // Amazon-specific junk
+                /Add to cart|Buy Now|Add to List/gi,
+                /Quantity:|Subtotal|Initial payment/gi,
+                /Your Account|Your Lists|Your Books/gi,
+                /Recently Visited|Featured|Top Categories/gi,
+                /Free delivery|fast, free delivery/gi,
+                /Download the free Kindle app/gi,
+                /IMAGE UNAVAILABLE|Image not available/gi,
+                /Show\/Hide shortcuts/gi,
+                /New customer\?|Shipping cost/gi,
+                
+                // CTA & Forms
+                /Get in touch with/gi,
+                /Advisor|Your message has been sent/gi,
+                /Contact us|Subscribe now|Learn more/gi,
+                /Click here|Read more|View all/gi,
+                /Follow Me/gi,
+                /Start gathering your future travel ideas/gi,
+                /Sign up to receive exclusive/gi,
+                /Downloadable/gi,
+                
+                // Login & Signup Forms
+                /Login|Sign Up|Sign In/gi,
+                /Username or E-Mail/gi,
+                /Password/gi,
+                /Do not have an account\?/gi,
+                /Don't have an account\?/gi,
+                /Create one\./gi,
+                /Aly a member\?/gi,
+                /Already a member\?/gi,
+                /Or Continue As Guest/gi,
+                /Proceed Booking/gi,
+                
+                // Footer & Quick Links
+                /QUICK LINKS|OUR HOTELS|CONNECT WITH US/gi,
+                /Related Posts/gi,
+                
+                // Social & Tracking
+                /SHARE|url copied|Share this/gi,
+                /Follow us|Like us|Subscribe to/gi,
+                /Facebook|Twitter|Instagram|LinkedIn/gi,
+                
+                // Profile & Account
+                /\/profile\/[^\s)]*/gi,
+                /\/account\.[^\s)]*/gi,
+                /My Account|Dashboard|Settings/gi,
+                
+                // Empty artifacts
+                /\(\s*\)/g,
+                /\[\s*\]/g,
+                /\*\*\*+/g,
+                
+                // Raw URLs & Links
+                /https?:\/\/[^\s\)]+/gi,
+                /www\.[^\s\)]+/gi,
+                
+                // Copyright & Legal
+                /©\s*\d{4}/gi,
+                /All rights reserved/gi,
+                /Powered by/gi,
+            ];
+            
+            let cleaned = text;
+            globalPatterns.forEach(pattern => {
+                cleaned = cleaned.replace(pattern, '');
+            });
+            
+            // LINE-BY-LINE CLEANING
+            let lines = cleaned.split('\n');
+            let cleanedLines = [];
+            
+            const unwantedLinePatterns = [
+                /^\s*\(javascript:;\)\s*$/,
+                /^\s*\(\/[^)]*\)\s*$/,  // Any relative path in parens
+                /^\s*\(https?:\/\/[^)]*\)\s*$/,  // Any URL in parens
+                /^\s*\(\)\s*-\s*.*/,  // Lines starting with () - (promotional links)
+                /^\s*\/\*+\s*$/,
+                /^\s*[\[\(].*?[\]\)]\s*$/,  // Lines with only brackets/parens
+                /^\s*[•·\-—]\s*$/,  // Just bullet points
+                /^\s*\*\*\s*$/,  // Lines with only **
+                /^\s*!\(\s*"[^"]*"\s*\)\s*$/,  // Broken image syntax like !("IMG_1172.JPG")
+                /^\s*!\(\)\s*$/,  // Empty image syntax !()
+                /Follow Me/gi,
+                /Start gathering your future travel ideas/gi,
+                /Sign up to receive exclusive travel itineraries/gi,
+                /Downloadable/gi,
+                /Login|Sign Up|Sign In/gi,
+                /Username or E-Mail|Password/gi,
+                /QUICK LINKS|OUR HOTELS|CONNECT WITH US/gi,
+                /Related Posts/gi,
+            ];
+
+            for (let line of lines) {
+                let skip = false;
+                
+                // Check against patterns
+                for (let pattern of unwantedLinePatterns) {
+                    if (pattern.test(line)) {
+                        skip = true;
+                        break;
+                    }
+                }
+                
+                // Skip very short lines (likely navigation)
+                const trimmed = line.trim();
+                if (trimmed.length > 0 && trimmed.length < 3 && !/[a-z0-9]/i.test(trimmed)) {
+                    skip = true;
+                }
+                
+                if (!skip && trimmed.length > 0) {
+                    cleanedLines.push(line);
+                }
+            }
+            
+            return cleanedLines.join('\n');
+        }
+        
+        // LAYER 2: HTML Sanitization (Whitelist Only)
+        function sanitizeHTML(htmlString) {
+            const ALLOWED_TAGS = ['H1','H2','H3','H4','P','UL','OL','LI','STRONG','EM','B','I','BLOCKQUOTE','IMG'];
+            
+            const temp = document.createElement('div');
+            temp.innerHTML = htmlString;
+            
+            // Remove all non-whitelisted tags
+            const allElements = temp.querySelectorAll('*');
+            allElements.forEach(el => {
+                if (!ALLOWED_TAGS.includes(el.tagName)) {
+                    // Keep text content but remove wrapper
+                    const text = el.textContent;
+                    if (text.trim()) {
+                        el.replaceWith(document.createTextNode(text));
+                    } else {
+                        el.remove();
+                    }
+                }
+            });
+            
+            return temp.innerHTML;
+        }
+        
+        // LAYER 3: Content Normalization & Structure
+        function normalizeContent(div) {
+            // Remove duplicate headings
+            const headings = {};
+            div.querySelectorAll('h1, h2, h3, h4').forEach(h => {
+                const text = h.textContent.trim().toLowerCase();
+                if (headings[text]) {
+                    h.remove();  // Duplicate
+                } else {
+                    headings[text] = true;
+                }
+            });
+            
+            // Remove empty elements
+            div.querySelectorAll('p, li, h1, h2, h3, h4').forEach(el => {
+                const text = el.textContent.trim();
+                if (!text || text.length < 3) {
+                    el.remove();
+                }
+            });
+            
+            // Remove paragraphs with only symbols/numbers
+            div.querySelectorAll('p').forEach(p => {
+                const text = p.textContent.trim();
+                if (!/[a-z]/i.test(text)) {  // No letters = garbage
+                    p.remove();
+                }
+            });
+            
+            // Remove excessive nested lists
+            div.querySelectorAll('ul ul ul, ol ol ol').forEach(el => el.remove());
+            
+            // Fix broken list items
+            div.querySelectorAll('li').forEach(li => {
+                if (li.querySelectorAll('li').length > 0) {
+                    // Nested list, flatten it
+                    const text = li.textContent.trim();
+                    li.innerHTML = text;
+                }
+            });
+            
+            return div;
+        }
+
+        async function formatText(raw, baseUrl) {
+            if (!raw) return "<p>This destination offers a unique atmosphere with local culture, everyday life, and experiences that visitors can explore and enjoy. It's a place where travelers can relax, discover, and create memorable moments.</p>";
+            
+            // ===== LAYER 0: AI Refinement (Groq) =====
+            let clean = await refineContentWithAI(raw);
+            
+            // ===== LAYER 1: Text-Level Cleaning =====
+            clean = cleanScrapedContent(clean);
+            
+            // Pre-Processing: Remove markdown artifacts
+            clean = clean
+                .replace(/\[.*?\]/g, '')           // [1][2] references
+                .replace(/\*{4,}/g, '')            // **** lines
+                .replace(/_{4,}/g, '')             // ____ lines
+                .replace(/^\*\*\s*$/gm, '')        // Lines with only **
+                .replace(/^\s*\*\*\s*$/gm, '')     // Lines with only ** and whitespace
+                .replace(/\*\*(?!\w)/g, '')        // ** not followed by word (standalone **)
+                .replace(/(?<!\w)\*\*/g, '')       // ** not preceded by word
+                .replace(/\*\*\s*\n/g, '\n')       // ** followed by newline
+                .replace(/\n\s*\*\*/g, '\n')       // ** at start of line after newline
+                .replace(/! \(/g, '![](')          // Broken image syntax
+                .replace(/!\(\s*"[^"]*"\s*\)/g, '')  // Remove !("IMG_xxx.JPG") patterns
+                .replace(/!\(\)/g, '')             // Remove !()
+                .replace(/\( \(/g, '(')            // Double parens
+                .replace(/\(#[^)]+\)/g, (match) => {
+                    // Convert (#anchor-link) to readable text
+                    const text = match.replace(/\(#([^)]+)\)/, '$1')
+                        .replace(/-/g, ' ')
+                        .replace(/\b\w/g, l => l.toUpperCase());
+                    return text;
+                })
+                .replace(/\n{3,}/g, '\n\n');       // Excessive newlines
+
+            // ===== LAYER 2: Markdown → HTML =====
+            let html = marked.parse(clean);
+            
+            // ===== LAYER 3: HTML Sanitization =====
+            html = sanitizeHTML(html);
+            
+            // ===== LAYER 4: DOM Normalization =====
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            
+            normalizeContent(div);
+
+            normalizeContent(div);
+
+            // ===== LAYER 5: Image Processing =====
+            const allImages = [];
+            if (baseUrl) {
+                div.querySelectorAll('img').forEach(img => {
+                    let src = img.getAttribute('src');
+                    if (src && src.startsWith('/')) {
+                        img.src = baseUrl + src;
+                    }
+                    allImages.push(img.src);
+                    img.classList.add('rounded-xl', 'shadow-lg', 'my-8', 'w-full', 'object-cover', 'max-h-96');
+                    img.onerror = function() { this.style.display = 'none'; };
+                });
+            } else {
+                div.querySelectorAll('img').forEach(img => {
+                    allImages.push(img.src);
+                    img.classList.add('rounded-xl', 'shadow-lg', 'my-8', 'w-full', 'object-cover', 'max-h-96');
+                    img.onerror = function() { this.style.display = 'none'; };
+                });
+            }
+            
+            // Distribute images throughout the article
+            if (allImages.length > 0) {
+                const paragraphs = div.querySelectorAll('p');
+                const imagesToInsert = allImages.slice(0, Math.min(allImages.length, 8));
+                
+                if (paragraphs.length > 2 && imagesToInsert.length > 0) {
+                    const interval = Math.floor(paragraphs.length / imagesToInsert.length);
+                    
+                    imagesToInsert.forEach((imgSrc, index) => {
+                        const targetIndex = Math.min((index + 1) * interval, paragraphs.length - 1);
+                        const targetParagraph = paragraphs[targetIndex];
+                        
+                        if (targetParagraph) {
+                            const imgElement = document.createElement('div');
+                            imgElement.className = 'my-8 rounded-xl overflow-hidden shadow-lg';
+                            imgElement.innerHTML = `<img src="${imgSrc}" class="w-full h-auto object-cover hover:scale-105 transition-transform duration-500" style="max-height: 400px;" onerror="this.parentElement.style.display='none'">`;
+                            targetParagraph.parentNode.insertBefore(imgElement, targetParagraph.nextSibling);
+                        }
+                    });
+                }
+            }
+
+            // ===== LAYER 6: Premium Typography =====
+            div.querySelectorAll('h1').forEach(el => {
+                el.classList.add('font-serif', 'text-4xl', 'mt-12', 'mb-6', 'font-bold', 'text-stone-900', 'leading-tight');
+            });
+            div.querySelectorAll('h2').forEach(el => {
+                el.classList.add('font-serif', 'text-3xl', 'mt-10', 'mb-5', 'font-semibold', 'text-stone-900', 'border-l-4', 'border-stone-900', 'pl-4');
+            });
+            div.querySelectorAll('h3').forEach(el => {
+                el.classList.add('font-serif', 'text-2xl', 'mt-8', 'mb-4', 'font-medium', 'text-stone-800');
+            });
+            div.querySelectorAll('h4').forEach(el => {
+                el.classList.add('font-sans', 'text-xl', 'mt-6', 'mb-3', 'font-semibold', 'text-stone-700', 'uppercase', 'tracking-wide', 'text-sm');
+            });
+            
+            div.querySelectorAll('p').forEach(el => {
+                el.classList.add('mb-6', 'leading-relaxed', 'text-stone-700', 'text-lg');
+            });
+            
+            div.querySelectorAll('strong, b').forEach(el => {
+                el.classList.add('font-bold', 'text-stone-900');
+            });
+            
+            div.querySelectorAll('em, i').forEach(el => {
+                el.classList.add('italic', 'text-stone-600');
+            });
+            
+            div.querySelectorAll('ul').forEach(el => {
+                el.classList.add('list-disc', 'list-outside', 'ml-6', 'mb-6', 'space-y-2');
+            });
+            div.querySelectorAll('ol').forEach(el => {
+                el.classList.add('list-decimal', 'list-outside', 'ml-6', 'mb-6', 'space-y-2');
+            });
+            div.querySelectorAll('li').forEach(el => {
+                el.classList.add('text-stone-700', 'leading-relaxed', 'pl-2');
+            });
+            
+            div.querySelectorAll('blockquote').forEach(bq => {
+                bq.classList.add('border-l-4', 'border-stone-400', 'pl-6', 'italic', 'text-xl', 'text-stone-600', 'my-10', 'bg-stone-50', 'p-6', 'rounded-r-lg');
+            });
+            
+            // ===== LAYER 7: Final Link Removal =====
+            div.querySelectorAll('a').forEach(a => {
+                const text = a.innerText.trim();
+                const isUrlText = text.match(/^https?:\/\//) || text.match(/^www\./) || text.includes('.com') || text.includes('.org');
+                
+                if (isUrlText) {
+                    a.remove();  // Pure URL = delete
+                } else {
+                    // Descriptive text = keep as span
+                    const span = document.createElement('span');
+                    span.innerHTML = a.innerHTML;
+                    span.className = 'font-medium text-stone-900';
+                    a.replaceWith(span);
+                }
+            });
+
+            // ===== LAYER 8: Text Node URL Cleanup =====
+            const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            const urlRegex = /https?:\/\/[^\s]+|www\.[^\s]+/g;
+            while(node = walker.nextNode()) {
+                if (urlRegex.test(node.nodeValue)) {
+                    node.nodeValue = node.nodeValue.replace(urlRegex, '').trim();
+                }
+            }
+
+            return div.innerHTML;
+        }
+
+        // Add Scroll Listener for Navbar
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                els.navbar.classList.add('bg-white/80', 'backdrop-blur-md', 'border-b', 'border-stone-100');
+            } else {
+                els.navbar.classList.remove('bg-white/80', 'backdrop-blur-md', 'border-b', 'border-stone-100');
+            }
+        });
+
+        // ✅ Global Back Handler - Handles all overlays in priority order
+        window.addEventListener('popstate', (e) => {
+            // 1. Source Detail Panel (highest priority)
+            if (!els.sourceOverlay.classList.contains('hidden')) {
+                closeSourceDetail();
+                return;
+            }
+            
+            // 2. Guide Modal
+            if (!els.modal.classList.contains('hidden')) {
+                closeModal(true);
+                return;
+            }
+            
+            // 3. Settings Panel
+            if (!els.settings.classList.contains('translate-x-full')) {
+                toggleSettings();
+                return;
+            }
+
+            // 4. Default back behavior - redirect to chat
+            if (!e.state || !e.state.overlay) {
+                window.location.href = 'index.html#chat';
+            }
+        });
+
+        // Push initial state so back button works and triggers popstate
+        history.pushState({ page: 'article' }, '', location.href);
+
+    </script>
+</body>
+</html>

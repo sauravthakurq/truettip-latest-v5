@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flight Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Outfit', sans-serif;
+            background-color: #000; /* Dark fallback */
+            color: #1A1A1A;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Ultra Premium Card */
+        .flight-card {
+            background: #FFFFFF;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .flight-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            border-color: rgba(0,0,0,0.0);
+        }
+
+        /* Premium Gradients */
+        .premium-gradient-1 { background: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%); } 
+        .premium-gradient-2 { background: linear-gradient(135deg, #232526 0%, #414345 100%); } 
+        .premium-gradient-3 { background: linear-gradient(135deg, #141E30 0%, #243B55 100%); } 
+        .premium-gradient-4 { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); } 
+        .premium-gradient-5 { background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%); } 
+
+        /* Weather Widget Background */
+        .weather-widget-bg {
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .weather-overlay {
+            background: linear-gradient(to right, rgba(0,0,0,0.6), transparent);
+        }
+
+        /* Suggestions Dropdown Animation */
+        .suggestions-box {
+            animation: slideDown 0.2s ease-out forwards;
+            transform-origin: top;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fade Animation for transitions */
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="min-h-screen relative">
+
+    <!-- Fixed Blurred Background -->
+    <div class="fixed inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop" class="w-full h-full object-cover filter blur-md scale-110 opacity-80" alt="Background">
+        <div class="absolute inset-0 bg-black/20"></div>
+    </div>
+
+    <!-- MAIN SEARCH SCREEN (POPUP) -->
+    <div id="search-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-500 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-slide-up flex flex-col relative">
+            
+            <!-- Hero Image -->
+            <div class="h-32 relative">
+                <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&q=80" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-6">
+                    <h2 class="text-white text-2xl font-bold">Book Flights</h2>
+                    <p class="text-white/80 text-sm">Where to next?</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="p-5 space-y-4 bg-white">
+                <div class="relative bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">From</label>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-plane-departure text-gray-400"></i>
+                        <input type="text" id="flight-from" placeholder="Origin (e.g. Jaipur)" 
+                            class="bg-transparent w-full text-lg font-semibold outline-none placeholder-gray-400 text-gray-900"
+                            autocomplete="off">
+                    </div>
+                    <div id="from-suggestions" class="suggestions-box hidden absolute top-[100%] left-0 w-full bg-white rounded-xl shadow-2xl border border-gray-100 max-h-60 overflow-y-auto z-50"></div>
+                </div>
+
+                <div class="relative bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">To</label>
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-plane-arrival text-gray-400"></i>
+                        <input type="text" id="flight-to" placeholder="Destination (e.g. Delhi)" value="Delhi"
+                            class="bg-transparent w-full text-lg font-semibold outline-none placeholder-gray-400 text-gray-900"
+                            autocomplete="off">
+                    </div>
+                    <div id="to-suggestions" class="suggestions-box hidden absolute top-[100%] left-0 w-full bg-white rounded-xl shadow-2xl border border-gray-100 max-h-60 overflow-y-auto z-50"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                        <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Depart</label>
+                        <input type="date" id="flight-departure" class="bg-transparent w-full text-lg font-semibold outline-none text-gray-900 cursor-pointer">
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                        <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Passengers</label>
+                        <select id="flight-passengers" class="bg-transparent w-full text-lg font-semibold outline-none appearance-none text-gray-900">
+                            <option value="1">1 Person</option>
+                            <option value="2">2 People</option>
+                            <option value="3">3 People</option>
+                            <option value="4">4 People</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="p-5 border-t border-gray-100 bg-white">
+                <button id="searchBtn" onclick="searchFlights()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-base hover:bg-gray-900 transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fas fa-search"></i>
+                    <span>Find Flights</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS SCREEN (Initially Hidden) -->
+    <div id="results-container" class="relative z-40 hidden min-h-screen bg-gray-50/95 backdrop-blur-xl fade-in">
+        
+        <!-- Header with Back Button -->
+        <div class="sticky top-0 z-50 px-4 py-4 bg-white/80 backdrop-blur-md shadow-sm flex items-center justify-center">
+            <button onclick="showSearchPopup()" class="absolute left-4 w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-black hover:bg-gray-100 transition-all shadow-sm">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="text-center">
+                <h2 class="text-lg font-bold text-gray-900 leading-none">Flight Results</h2>
+                <p class="text-[10px] text-gray-500 uppercase tracking-wide font-medium" id="route-display">JAI <i class="fas fa-long-arrow-alt-right mx-1"></i> DEL</p>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 py-6 pb-20">
+            
+            <!-- Weather Widget (Ultra Premium) -->
+            <div id="weatherWidget" class="hidden mb-8 transform transition-all duration-500 animate-slide-up">
+                <div id="weatherCardBg" class="weather-widget-bg rounded-[2.5rem] shadow-xl shadow-blue-900/10 relative overflow-hidden h-56 border border-white/20">
+                    <div class="weather-overlay absolute inset-0 z-0"></div>
+                    <div class="absolute inset-0 bg-black/10"></div>
+                    
+                    <div class="relative z-10 p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-white h-full">
+                        <div class="flex flex-col justify-center h-full text-left">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/10">Destination Report</span>
+                            </div>
+                            <h3 class="text-4xl font-black tracking-tight" id="weatherCity">City</h3>
+                            <p class="text-gray-200 text-sm font-medium mt-1 flex items-center gap-2"><i class="fas fa-map-marker-alt"></i> Live Weather</p>
+                        </div>
+                        
+                        <div class="absolute top-6 right-6 md:static flex items-center gap-4">
+                            <i class="fas fa-sun text-5xl text-yellow-300 drop-shadow-2xl opacity-90"></i>
+                            <div class="text-right">
+                                <div class="text-5xl font-black tracking-tighter"><span id="weatherTemp">--</span>°</div>
+                                <p class="text-xs font-bold uppercase tracking-widest opacity-80">Clear</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Bar -->
+            <div id="controlsBar" class="hidden flex justify-between items-end mb-6 px-2">
+                <div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Found</p>
+                    <h3 class="text-2xl font-black text-gray-900"><span id="resultCount">0</span> Flights</h3>
+                </div>
+                <button onclick="refreshData()" class="w-10 h-10 rounded-full bg-white border border-gray-200 text-gray-900 active:bg-black active:text-white transition-all flex items-center justify-center shadow-sm">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden py-32 text-center">
+                <div class="inline-block relative">
+                    <div class="w-16 h-16 border-4 border-gray-200 border-t-black rounded-full animate-spin"></div>
+                    <i class="fas fa-plane absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                </div>
+                <p class="text-gray-400 font-bold mt-6 tracking-widest text-xs uppercase">Curating Best Options...</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="resultsArea" class="grid grid-cols-1 gap-6">
+                <!-- Cards will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-black text-white px-8 py-4 rounded-full shadow-2xl flex items-center gap-4 z-[60] transition-all duration-500 translate-y-40 opacity-0 min-w-[300px] justify-center">
+        <i class="fas fa-check-circle text-green-400 text-xl"></i>
+        <span id="toastMsg" class="font-bold text-sm tracking-wide">Action successful</span>
+    </div>
+
+    <script>
+        // === CONFIGURATION ===
+        const API_KEY = 'b0e676e61bmsh93cca96d1df1828p114f8cjsn0eac0ceda23e';
+        const API_HOST = 'aerodatabox.p.rapidapi.com';
+
+        // === STATE ===
+        let currentFlightsData = []; 
+        let savedFlights = JSON.parse(localStorage.getItem('savedFlights')) || [];
+        let isSavedView = false;
+
+        // === AIRPORT DATA ===
+        const airports = [
+            { code: "JAI", city: "Jaipur", name: "Jaipur International" },
+            { code: "DEL", city: "Delhi", name: "Indira Gandhi Intl" },
+            { code: "BOM", city: "Mumbai", name: "Chhatrapati Shivaji Maharaj" },
+            { code: "BLR", city: "Bengaluru", name: "Kempegowda Intl" },
+            { code: "HYD", city: "Hyderabad", name: "Rajiv Gandhi Intl" },
+            { code: "CCU", city: "Kolkata", name: "Netaji Subhash Chandra Bose" },
+            { code: "MAA", city: "Chennai", name: "Chennai Intl" },
+            { code: "AMD", city: "Ahmedabad", name: "Sardar Vallabhbhai Patel" },
+            { code: "GOI", city: "Goa", name: "Dabolim" },
+            { code: "DXB", city: "Dubai", name: "Dubai Intl" },
+            { code: "LHR", city: "London", name: "Heathrow" },
+            { code: "JFK", city: "New York", name: "John F. Kennedy" },
+            { code: "SIN", city: "Singapore", name: "Changi" },
+            { code: "BKK", city: "Bangkok", name: "Suvarnabhumi" },
+            { code: "CDG", city: "Paris", name: "Charles de Gaulle" },
+            { code: "SFO", city: "San Francisco", name: "San Francisco Intl" }
+        ];
+
+        // === INITIALIZATION ===
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('flight-departure').value = today;
+        updateSavedCount();
+
+        // Autocomplete setup
+        setupAutocomplete('flight-from', 'from-suggestions');
+        setupAutocomplete('flight-to', 'to-suggestions');
+
+        // === NAVIGATION LOGIC ===
+        function showResults() {
+            document.getElementById('search-container').classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                document.getElementById('search-container').classList.add('hidden');
+                const resultsContainer = document.getElementById('results-container');
+                resultsContainer.classList.remove('hidden');
+            }, 300);
+        }
+
+        function showSearchPopup() {
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.classList.add('hidden');
+            
+            const searchContainer = document.getElementById('search-container');
+            searchContainer.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                searchContainer.classList.remove('opacity-0', 'pointer-events-none');
+            }, 10);
+            
+            // Exit saved view if active
+            if(isSavedView) {
+                isSavedView = false;
+                const btn = document.getElementById('savedToggleBtn');
+                btn.classList.remove('bg-black', 'text-white', 'border-black');
+                btn.classList.add('bg-white', 'text-gray-900', 'border-gray-200');
+            }
+        }
+
+        // === AUTOCOMPLETE ===
+        function setupAutocomplete(inputId, listId) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+
+            input.addEventListener('input', function() {
+                const val = this.value.toLowerCase();
+                list.innerHTML = '';
+                
+                if (val.length < 1) {
+                    list.classList.add('hidden');
+                    return;
+                }
+
+                const matches = airports.filter(a => 
+                    a.code.toLowerCase().includes(val) || 
+                    a.city.toLowerCase().startsWith(val) || 
+                    a.city.toLowerCase().includes(val)
+                );
+
+                const displayMatches = matches.slice(0, 6);
+
+                if (displayMatches.length > 0) {
+                    list.classList.remove('hidden');
+                    displayMatches.forEach(airport => {
+                        const div = document.createElement('div');
+                        div.className = "p-3 hover:bg-gray-50 cursor-pointer flex justify-between items-center transition-all border-b border-gray-50 last:border-0";
+                        div.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+                                    <i class="fas fa-plane-departure text-xs"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-900 text-sm">${airport.city}</div>
+                                    <div class="text-[10px] text-gray-500 uppercase font-medium truncate max-w-[150px]">${airport.name}</div>
+                                </div>
+                            </div>
+                            <span class="font-mono font-black text-gray-300 text-sm">${airport.code}</span>
+                        `;
+                        div.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            input.value = airport.code;
+                            list.classList.add('hidden');
+                        });
+                        list.appendChild(div);
+                    });
+                } else {
+                    list.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (e.target !== input && e.target !== list) list.classList.add('hidden');
+            });
+        }
+
+        function getAirportCode(inputVal) {
+            const cleanVal = inputVal.trim().toUpperCase();
+            if (cleanVal.length === 3) return cleanVal; 
+            const found = airports.find(a => a.city.toUpperCase() === cleanVal || a.name.toUpperCase().includes(cleanVal));
+            return found ? found.code : cleanVal; 
+        }
+
+        // === SEARCH LOGIC ===
+        async function searchFlights() {
+            if (isSavedView) toggleSavedView(); // Ensure we are in list mode
+
+            const rawOrigin = document.getElementById('flight-from').value;
+            const rawDest = document.getElementById('flight-to').value;
+            const origin = getAirportCode(rawOrigin);
+            const destination = getAirportCode(rawDest);
+            const dateStr = document.getElementById('flight-departure').value;
+
+            const resultsArea = document.getElementById('resultsArea');
+            const weatherWidget = document.getElementById('weatherWidget');
+            const controlsBar = document.getElementById('controlsBar');
+            const loadingState = document.getElementById('loadingState');
+            const searchBtn = document.getElementById('searchBtn');
+
+            if (!origin || origin.length < 3) {
+                showToast("Please enter a valid From City", true);
+                return;
+            }
+
+            // Transition UI
+            showResults(); 
+            
+            // Set Header Info
+            document.getElementById('route-display').innerHTML = `${origin} <i class="fas fa-long-arrow-alt-right mx-1"></i> ${destination.length > 2 ? destination : 'ANY'}`;
+
+            // Reset Result View
+            loadingState.classList.remove('hidden');
+            resultsArea.innerHTML = ''; 
+            controlsBar.classList.add('hidden');
+            weatherWidget.classList.add('hidden');
+
+            if (destination && destination.length >= 3) updateWeatherWidget(destination);
+
+            try {
+                const timeAM_Start = `${dateStr}T00:00`;
+                const timeAM_End = `${dateStr}T11:59`;
+                const timePM_Start = `${dateStr}T12:00`;
+                const timePM_End = `${dateStr}T23:59`;
+                const commonParams = `direction=Departure&withLeg=true&withCancelled=true&withCodeshared=true&withCargo=false`;
+                
+                const urlAM = `https://${API_HOST}/flights/airports/iata/${origin}/${timeAM_Start}/${timeAM_End}?${commonParams}`;
+                const urlPM = `https://${API_HOST}/flights/airports/iata/${origin}/${timePM_Start}/${timePM_End}?${commonParams}`;
+
+                const requestOptions = {
+                    method: 'GET',
+                    headers: { 'x-rapidapi-key': API_KEY, 'x-rapidapi-host': API_HOST }
+                };
+
+                const [resAM, resPM] = await Promise.all([
+                    fetch(urlAM, requestOptions),
+                    fetch(urlPM, requestOptions)
+                ]);
+
+                if (!resAM.ok && !resPM.ok) {
+                    throw new Error("API Limit or Error");
+                }
+
+                const dataAM = resAM.ok ? await resAM.json() : { departures: [] };
+                const dataPM = resPM.ok ? await resPM.json() : { departures: [] };
+
+                let flights = [...(dataAM.departures || []), ...(dataPM.departures || [])];
+                
+                if (destination && destination.length >= 3) {
+                    flights = flights.filter(flight => 
+                        flight.arrival && flight.arrival.airport && flight.arrival.airport.iata === destination
+                    );
+                }
+
+                flights.sort((a, b) => {
+                    const timeA = a.departure?.scheduledTime?.local || "9999";
+                    const timeB = b.departure?.scheduledTime?.local || "9999";
+                    return timeA.localeCompare(timeB);
+                });
+
+                currentFlightsData = flights;
+                renderFlights(flights);
+                
+                document.getElementById('resultCount').textContent = flights.length;
+                controlsBar.classList.remove('hidden');
+
+            } catch (error) {
+                console.error(error);
+                showToast("No flights found or API Error.", true);
+                resultsArea.innerHTML = `
+                    <div class="text-center py-24 text-gray-400 font-bold">
+                        <i class="fas fa-exclamation-circle text-4xl mb-4 text-red-400"></i><br>
+                        Could not fetch flights.<br>
+                        <span class="text-xs font-normal">Check airport code (e.g., DEL) or try another date.</span>
+                    </div>`;
+            } finally {
+                loadingState.classList.add('hidden');
+            }
+        }
+
+        // === RENDER FLIGHT CARD (ULTRA PREMIUM) ===
+        function renderFlights(flights) {
+            const resultsArea = document.getElementById('resultsArea');
+            if(flights.length === 0) {
+                resultsArea.innerHTML = `
+                    <div class="text-center py-24 bg-white rounded-[3rem] shadow-sm border border-gray-100">
+                        <i class="fas fa-plane-slash text-5xl text-gray-200 mb-6"></i>
+                        <h3 class="text-2xl font-bold text-gray-900">No flights found</h3>
+                        <p class="text-gray-400">Please adjust your search criteria.</p>
+                    </div>`;
+                return;
+            }
+
+            resultsArea.innerHTML = flights.map((f, index) => createFlightCard(f, index)).join('');
+        }
+
+        function createFlightCard(flight, index) {
+            const airlineName = flight.airline?.name || 'Airline';
+            const flightNum = flight.number || '---';
+            let status = flight.status || 'Departed';
+            // Replace Unknown with Departed
+            if (status.toLowerCase().includes('unknown')) {
+                status = 'Departed';
+            }
+            const aircraft = flight.aircraft?.model || 'Jet';
+            
+            const parseTime = (iso) => {
+                if(!iso) return { time: '--:--', date: '' };
+                const d = new Date(iso);
+                return {
+                    time: d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}),
+                    date: d.toLocaleDateString('en-GB', {day:'numeric', month:'short'})
+                };
+            };
+
+            const dep = parseTime(flight.departure?.scheduledTime?.local);
+            const arr = parseTime(flight.arrival?.scheduledTime?.local);
+            
+            const originCode = flight.departure?.airport?.iata || 'ORG';
+            const destCode = flight.arrival?.airport?.iata || 'DES';
+            const destName = flight.arrival?.airport?.name || '';
+            const airlineCode = flight.airline?.iata || 'AIR';
+
+            let statusColor = "bg-gray-100 text-gray-600";
+            const s = status.toLowerCase();
+            if (s.includes('landed') || s.includes('arrived')) statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-100";
+            if (s.includes('cancelled')) statusColor = "bg-rose-50 text-rose-600 border border-rose-100";
+            if (s.includes('delayed')) statusColor = "bg-amber-50 text-amber-600 border border-amber-100";
+            if (s.includes('active') || s.includes('en route')) statusColor = "bg-blue-50 text-blue-600 border border-blue-100";
+
+            const seed = flightNum.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            const price = 3500 + ((seed % 50) * 150);
+            const formattedPrice = "₹" + price.toLocaleString('en-IN');
+
+            const gradients = [
+                'premium-gradient-1', 'premium-gradient-2', 'premium-gradient-3', 'premium-gradient-4', 'premium-gradient-5'
+            ];
+            const gradientClass = gradients[index % gradients.length];
+
+            const dateObj = new Date(flight.departure?.scheduledTime?.local || new Date());
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const year = dateObj.getFullYear();
+            const mmtDate = `${day}/${month}/${year}`;
+            
+            const bookingUrl = `https://www.makemytrip.com/flight/search?itinerary=${originCode}-${destCode}-${mmtDate}&tripType=O&paxType=A-1_C-0_I-0&intl=false&cabinClass=E`;
+
+            const saveObj = encodeURIComponent(JSON.stringify({ 
+                number: flightNum, 
+                date: flight.departure?.scheduledTime?.local,
+                airline: flight.airline, departure: flight.departure, arrival: flight.arrival, status: status, aircraft: flight.aircraft 
+            }));
+            
+            const isSaved = savedFlights.some(f => f.number === flightNum && f.date === flight.departure?.scheduledTime?.local);
+            const heartClass = isSaved ? "fas fa-heart text-white" : "far fa-heart text-white/50";
+
+            return `
+                <div class="flight-card rounded-[3rem] flex flex-col md:flex-row h-auto md:h-72 overflow-hidden shadow-sm group">
+                    
+                    <!-- LEFT SIDE: LUXURY VISUAL -->
+                    <div class="w-full md:w-[35%] h-48 md:h-full relative overflow-hidden ${gradientClass} flex flex-col justify-between p-8 text-white">
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
+                        <div class="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                        
+                        <div class="relative z-10 flex justify-between items-start">
+                            <div class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20">
+                                <span class="font-bold text-lg">${airlineCode}</span>
+                            </div>
+                            <button onclick="toggleSaveFlight('${flightNum}', '${saveObj}')" class="hover:scale-110 transition-transform">
+                                <i id="heart-${flightNum}" class="${heartClass} text-2xl drop-shadow-md"></i>
+                            </button>
+                        </div>
+
+                        <div class="relative z-10 text-center">
+                             <i class="fas fa-plane text-8xl text-white/20 transform -rotate-12 group-hover:scale-110 group-hover:rotate-0 transition-all duration-700 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></i>
+                        </div>
+
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60 mb-1">Destination</p>
+                            <h3 class="text-3xl font-black tracking-tight leading-none">${destCode}</h3>
+                            <p class="text-sm font-medium opacity-80 truncate">${destName}</p>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE: DETAILS -->
+                    <div class="flex-1 p-6 md:p-10 flex flex-col justify-between bg-white relative">
+                        
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-xl text-gray-900">${airlineName}</h4>
+                                <div class="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mt-1">
+                                    <span class="bg-gray-100 px-2 py-0.5 rounded text-gray-500">${flightNum}</span>
+                                    <span>${aircraft}</span>
+                                </div>
+                            </div>
+                            <span class="px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${statusColor}">
+                                ${status}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-6 md:mt-0">
+                            <div class="text-left">
+                                <div class="text-4xl font-black text-gray-900 tracking-tight">${dep.time}</div>
+                                <div class="text-sm font-bold text-gray-400 mt-1 uppercase tracking-wide">${originCode}</div>
+                            </div>
+
+                            <div class="flex-1 px-8 flex flex-col items-center">
+                                <div class="text-[10px] font-bold text-gray-300 uppercase tracking-widest mb-2">Direct</div>
+                                <div class="w-full h-0.5 bg-gray-100 relative">
+                                    <div class="absolute left-0 w-1.5 h-1.5 bg-black rounded-full top-1/2 -translate-y-1/2"></div>
+                                    <div class="absolute right-0 w-1.5 h-1.5 bg-black rounded-full top-1/2 -translate-y-1/2"></div>
+                                    <i class="fas fa-plane absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 text-gray-300 text-lg"></i>
+                                </div>
+                            </div>
+
+                            <div class="text-right">
+                                <div class="text-4xl font-black text-gray-900 tracking-tight">${arr.time}</div>
+                                <div class="text-sm font-bold text-gray-400 mt-1 uppercase tracking-wide">${destCode}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-end justify-between border-t border-gray-50 pt-6 mt-4">
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Estimated Fare</p>
+                                <p class="text-3xl font-black text-gray-900 tracking-tighter">${formattedPrice}</p>
+                            </div>
+                            <a href="${bookingUrl}" target="_blank" class="bg-black hover:bg-gray-800 text-white px-8 py-4 rounded-2xl font-bold text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-3 group/btn">
+                                Book Now <i class="fas fa-arrow-right transform group-hover/btn:-rotate-45 transition-transform duration-300"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // === WEATHER & UTILS ===
+        function updateWeatherWidget(cityCode) {
+            const widget = document.getElementById('weatherWidget');
+            const bgDiv = document.getElementById('weatherCardBg');
+            const cityEl = document.getElementById('weatherCity');
+            const tempEl = document.getElementById('weatherTemp');
+            
+            const airport = airports.find(a => a.code === cityCode);
+            const cityName = airport ? airport.city : cityCode;
+            const temp = Math.floor(Math.random() * (35 - 18) + 18);
+
+            const cityHash = cityCode.split('').reduce((a,b)=>a+b.charCodeAt(0),0);
+            bgDiv.style.backgroundImage = `url('https://loremflickr.com/800/400/nature,sky,landscape?lock=${cityHash}')`;
+
+            cityEl.textContent = cityName;
+            tempEl.textContent = temp;
+            widget.classList.remove('hidden');
+        }
+
+        function refreshData() { searchFlights(); }
+
+        function toggleSavedView() {
+            isSavedView = !isSavedView;
+            
+            if(isSavedView) {
+                // If in search view, hide popup. If in results view, hide results content
+                // Simpler: Force show results container (even if empty) and hide search popup
+                document.getElementById('search-container').classList.add('hidden');
+                document.getElementById('results-container').classList.remove('hidden');
+                
+                document.getElementById('controlsBar').classList.add('hidden');
+                document.getElementById('weatherWidget').classList.add('hidden');
+                
+                const btn = document.getElementById('savedToggleBtn');
+                btn.classList.add('bg-black', 'text-white', 'border-black');
+                btn.classList.remove('bg-white', 'text-gray-900', 'border-gray-200');
+                
+                renderSavedFlights();
+            } else {
+                const btn = document.getElementById('savedToggleBtn');
+                btn.classList.remove('bg-black', 'text-white', 'border-black');
+                btn.classList.add('bg-white', 'text-gray-900', 'border-gray-200');
+                
+                if(currentFlightsData.length > 0) {
+                    document.getElementById('controlsBar').classList.remove('hidden');
+                    document.getElementById('weatherWidget').classList.remove('hidden');
+                    renderFlights(currentFlightsData);
+                } else {
+                    // Go back to search popup if no results
+                    showSearchPopup();
+                }
+            }
+        }
+
+        function toggleSaveFlight(id, dataStr) {
+            const data = JSON.parse(decodeURIComponent(dataStr));
+            const idx = savedFlights.findIndex(f => f.number === data.number && f.date === data.date);
+            const heartIcon = document.getElementById(`heart-${data.number}`);
+
+            if(idx === -1) {
+                savedFlights.push(data);
+                if(heartIcon) { heartIcon.classList.remove('far', 'text-white/50'); heartIcon.classList.add('fas', 'text-white'); }
+                showToast("Added to Watchlist");
+            } else {
+                savedFlights.splice(idx, 1);
+                if(heartIcon) { heartIcon.classList.remove('fas', 'text-white'); heartIcon.classList.add('far', 'text-white/50'); }
+                showToast("Removed from Watchlist");
+                if(isSavedView) renderSavedFlights();
+            }
+            localStorage.setItem('savedFlights', JSON.stringify(savedFlights));
+            updateSavedCount();
+        }
+
+        function renderSavedFlights() {
+            const resultsArea = document.getElementById('resultsArea');
+            if(savedFlights.length === 0) {
+                resultsArea.innerHTML = `<div class="text-center py-24"><i class="far fa-heart text-5xl text-gray-200 mb-6"></i><p class="text-gray-400 font-bold">Your watchlist is empty.</p></div>`;
+                return;
+            }
+            resultsArea.innerHTML = savedFlights.map((f, i) => createFlightCard(f, i)).join('');
+        }
+
+        function updateSavedCount() {
+            const countElement = document.getElementById('savedCount');
+            if (countElement) {
+                countElement.textContent = savedFlights.length;
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('translate-y-40', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-40', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>

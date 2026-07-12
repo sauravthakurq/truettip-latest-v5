@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True Trip - Premium Hotel Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        /* Smooth Slide Up Animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Hide Scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Suggestion Dropdown Styles */
+        .suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0 0 1rem 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 50;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .suggestion-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .suggestion-item:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body class="bg-gray-50 min-h-screen relative text-gray-900 overflow-x-hidden">
+
+    <!-- 1. BACKGROUND WALLPAPER (Visible on Start) -->
+    <div id="app-background" class="fixed inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    </div>
+
+    <!-- 2. SEARCH MODAL (Initial View) -->
+    <div id="search-modal" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-slide-up flex flex-col relative">
+            
+            <!-- Decorative Top Image -->
+            <div class="h-32 relative">
+                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-6">
+                    <h2 class="text-white text-2xl font-bold">Find your stay</h2>
+                    <p class="text-white/80 text-sm">Luxury hotels & resorts</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="p-5 space-y-4">
+                
+                <!-- Location Input with Auto-Suggest -->
+                <div class="relative bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Where to?</label>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400"></i>
+                        <input type="text" id="search-location" placeholder="Search destinations" class="bg-transparent w-full text-lg font-semibold outline-none placeholder-gray-400 text-gray-900" autocomplete="off">
+                    </div>
+                    <!-- Suggestions Box -->
+                    <div id="suggestions-box" class="suggestions-list hidden"></div>
+                </div>
+
+                <!-- Date (Check-in only) -->
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Date</label>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
+                        <input type="date" id="search-date" class="bg-transparent w-full text-lg font-semibold outline-none text-gray-900">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Guests -->
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                        <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Guests</label>
+                        <select id="search-guests" class="w-full bg-transparent text-lg font-semibold outline-none appearance-none">
+                            <option value="1">1 Guest</option>
+                            <option value="2" selected>2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4+">4+ Guests</option>
+                        </select>
+                    </div>
+
+                    <!-- Budget -->
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-black transition-all">
+                        <label class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">Budget</label>
+                        <select id="search-budget" class="w-full bg-transparent text-lg font-semibold outline-none appearance-none">
+                            <option value="any">Any</option>
+                            <option value="luxury" selected>Luxury</option>
+                            <option value="budget">Budget</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Action -->
+            <div class="p-5 border-t border-gray-100 bg-white">
+                <button onclick="performSearch()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-base hover:bg-gray-900 transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <span>Search Hotels</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. RESULTS VIEW (Hidden Initially) -->
+    <div id="results-container" class="relative z-10 min-h-screen bg-gray-50 hidden">
+        
+        <!-- Results Header -->
+        <div class="sticky top-0 bg-white/90 backdrop-blur-md z-30 px-4 py-4 border-b border-gray-200 flex items-center gap-4 shadow-sm">
+            <button onclick="returnToSearch()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                <i data-lucide="arrow-left" class="w-6 h-6 text-black"></i>
+            </button>
+            <div>
+                <h1 class="font-bold text-lg leading-none" id="resultsTitle">Hotels</h1>
+                <span class="text-xs text-gray-500" id="resultCount">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Loader -->
+        <div id="loader" class="hidden flex justify-center py-20">
+            <div class="loader"></div>
+        </div>
+
+        <!-- List -->
+        <div id="hotelsList" class="grid gap-6 p-5 pb-10 max-w-3xl mx-auto">
+            <!-- Results injected here -->
+        </div>
+    </div>
+
+    <!-- 4. DETAILS MODAL (FULL SCREEN) -->
+    <div id="details-modal" class="fixed inset-0 bg-white z-[60] hidden overflow-y-auto animate-slide-up">
+        
+        <!-- Sticky Nav for Modal -->
+        <div class="fixed top-0 w-full z-10 flex justify-between items-center px-4 py-3 bg-gradient-to-b from-black/50 to-transparent pointer-events-none">
+            <button onclick="closeDetailsModal()" class="bg-white/90 backdrop-blur-md p-2 rounded-full text-black pointer-events-auto hover:bg-white transition">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            </button>
+            <div class="flex gap-3 pointer-events-auto">
+                <button class="bg-white/90 backdrop-blur-md p-2 rounded-full text-black hover:bg-white transition"><i data-lucide="share" class="w-5 h-5"></i></button>
+                <button class="bg-white/90 backdrop-blur-md p-2 rounded-full text-black hover:bg-white transition"><i data-lucide="heart" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+
+        <!-- Hero Image -->
+        <div class="relative h-[40vh]">
+            <img id="detail-image" src="" class="w-full h-full object-cover">
+        </div>
+
+        <!-- Content Container -->
+        <div class="px-5 py-6 -mt-6 relative bg-white rounded-t-3xl min-h-screen pb-32">
+            
+            <!-- Header Info -->
+            <div class="mb-6">
+                <h2 id="detail-name" class="text-3xl font-bold text-gray-900 leading-tight mb-2"></h2>
+                <div class="flex items-center gap-4 text-sm text-gray-600 mb-4">
+                    <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i> <span id="detail-location"></span></span>
+                    <span class="flex items-center gap-1 font-semibold text-black"><i data-lucide="star" class="w-4 h-4 fill-current"></i> <span id="detail-rating"></span></span>
+                </div>
+                <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                    <span class="bg-gray-100 px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap">Superhost</span>
+                    <span class="bg-gray-100 px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap">Free cancellation</span>
+                    <span class="bg-gray-100 px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap">Sparkling clean</span>
+                </div>
+            </div>
+
+            <div class="h-px bg-gray-100 w-full my-6"></div>
+
+            <!-- Description -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-3">About this place</h3>
+                <p id="detail-desc" class="text-gray-600 leading-relaxed text-sm line-clamp-4">
+                    Escape to this luxurious sanctuary in the heart of the city. Featuring bespoke interiors, world-class amenities, and breathtaking views, this is the perfect destination for travelers seeking elegance and comfort.
+                </p>
+                <button class="text-black font-semibold text-sm underline mt-2">Read more</button>
+            </div>
+
+            <div class="h-px bg-gray-100 w-full my-6"></div>
+
+            <!-- Amenities Section -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-5">What this place offers</h3>
+                <div class="grid grid-cols-1 gap-4" id="amenities-list">
+                    <!-- Injected by JS -->
+                </div>
+                <button class="w-full border border-gray-900 text-black py-3 rounded-xl font-semibold mt-6 hover:bg-gray-50 transition">Show all 32 amenities</button>
+            </div>
+
+            <div class="h-px bg-gray-100 w-full my-6"></div>
+
+            <!-- Things to Know -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-5">Things to know</h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-semibold text-sm mb-1">Cancellation policy</h4>
+                        <p class="text-sm text-gray-500">Free cancellation for 48 hours. Cancel before check-in for a partial refund.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-sm mb-1">House rules</h4>
+                        <p class="text-sm text-gray-500">Check-in after 12:00 PM</p>
+                        <p class="text-sm text-gray-500">Checkout before 10:00 AM</p>
+                        <p class="text-sm text-gray-500">4 guests maximum</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-sm mb-1">Safety & property</h4>
+                        <p class="text-sm text-gray-500">Exterior security cameras on property</p>
+                        <p class="text-sm text-gray-500">Smoke alarm installed</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sticky Booking Footer -->
+        <div class="fixed bottom-0 w-full bg-white border-t border-gray-100 p-4 pb-8 z-50 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+            <div>
+                <span class="block text-lg font-bold" id="detail-price"></span>
+                <span class="text-xs text-gray-500 underline">Total before taxes</span>
+            </div>
+            <a href="https://www.booking.com" target="_blank" class="bg-black text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl hover:bg-gray-800 transition-all active:scale-95">
+                Reserve
+            </a>
+        </div>
+    </div>
+
+    <!-- 5. JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. CONFIGURATION & MOCK DATA ---
+        const GEOAPIFY_KEY = 'a36079889e734435ab4085ba4576b226';
+        
+        // Massive Database of 30 Mock Hotels
+        const masterHotelList = [
+            { name: "The Grand Horizon", image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=80", rating: 9.8, price: 45000, desc: "A masterpiece of luxury." },
+            { name: "Azure Bay Resort", image: "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80", rating: 9.5, price: 32000, desc: "Oceanfront paradise." },
+            { name: "Urban Loft Suites", image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80", rating: 8.9, price: 12500, desc: "Modern living in the city." },
+            { name: "Royal Palm Estate", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80", rating: 9.2, price: 28000, desc: "Heritage meets modern." },
+            { name: "The Glass House", image: "https://images.unsplash.com/photo-1518733057094-95b53143d2a7?w=800&q=80", rating: 9.0, price: 18000, desc: "Architectural marvel." },
+            { name: "Serenity Spa Resort", image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80", rating: 9.7, price: 35000, desc: "Relax and rejuvenate." },
+            { name: "Mountain View Lodge", image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80", rating: 8.8, price: 9500, desc: "Nestled in nature." },
+            { name: "The Heritage Palace", image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80", rating: 9.4, price: 22000, desc: "Live like a king." },
+            { name: "Ocean Pearl Hotel", image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=80", rating: 9.1, price: 15000, desc: "Breezy and beautiful." },
+            { name: "Skyline Tower", image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&q=80", rating: 8.7, price: 11000, desc: "Views from the top." },
+            { name: "Forest Retreat", image: "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=800&q=80", rating: 9.3, price: 14500, desc: "Deep in the woods." },
+            { name: "Lakeside Manor", image: "https://images.unsplash.com/photo-1495365200479-c4ed1d35e1aa?w=800&q=80", rating: 9.6, price: 26000, desc: "Calm waters await." },
+            { name: "The Onyx Hotel", image: "https://images.unsplash.com/photo-1551918120-9739cb430c6d?w=800&q=80", rating: 8.9, price: 13000, desc: "Sleek and dark design." },
+            { name: "Sunset Boulevard", image: "https://images.unsplash.com/photo-1561501878-aabd62634533?w=800&q=80", rating: 9.0, price: 19500, desc: "Golden hour views." },
+            { name: "The Colonial", image: "https://images.unsplash.com/photo-1549294413-26f195200c16?w=800&q=80", rating: 8.5, price: 8500, desc: "Old world charm." },
+            { name: "Vista Grande", image: "https://images.unsplash.com/photo-1512918760383-56455647c305?w=800&q=80", rating: 9.4, price: 29000, desc: "Grandeur redefined." },
+            { name: "Eco Sanctuary", image: "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=800&q=80", rating: 9.2, price: 16000, desc: "Sustainable luxury." },
+            { name: "The White Villa", image: "https://images.unsplash.com/photo-1602002418082-a4443e081dd1?w=800&q=80", rating: 9.9, price: 55000, desc: "Pure elegance." },
+            { name: "Riverside Cottage", image: "https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=800&q=80", rating: 8.8, price: 7500, desc: "Flowing tranquility." },
+            { name: "The Plaza", image: "https://images.unsplash.com/photo-1596436889106-be35e843f974?w=800&q=80", rating: 9.1, price: 21000, desc: "Center of attention." },
+            { name: "Golden Sands", image: "https://images.unsplash.com/photo-1522798514-97ceb8c4f1c8?w=800&q=80", rating: 9.3, price: 24000, desc: "Beachfront bliss." },
+            { name: "Alpine Chalet", image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80", rating: 9.5, price: 31000, desc: "Snowy escape." },
+            { name: "The Boutique", image: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80", rating: 8.6, price: 10500, desc: "Small and stylish." },
+            { name: "Gardenia Stay", image: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800&q=80", rating: 8.9, price: 11500, desc: "Floral fantasy." },
+            { name: "The Metropole", image: "https://images.unsplash.com/photo-1560662105-57f8ad6ae2d1?w=800&q=80", rating: 9.0, price: 17500, desc: "Cosmopolitan vibe." },
+            { name: "Oasis Resort", image: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800&q=80", rating: 9.4, price: 27500, desc: "Desert mirage." },
+            { name: "Cliffside Haven", image: "https://images.unsplash.com/photo-1444201983204-c43cbd584d93?w=800&q=80", rating: 9.7, price: 38000, desc: "Edge of the world." },
+            { name: "The Loft", image: "https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80", rating: 8.7, price: 9000, desc: "Industrial chic." },
+            { name: "Emerald Bay", image: "https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=800&q=80", rating: 9.2, price: 23000, desc: "Green waters." },
+            { name: "The Fortress", image: "https://images.unsplash.com/photo-1562790351-d273a961e05b?w=800&q=80", rating: 9.5, price: 33000, desc: "Historic guard." }
+        ];
+
+        const amenitiesData = [
+            { icon: "mountain", title: "Scenic views", subtitle: "City skyline view" },
+            { icon: "bath", title: "Bathroom", subtitle: "Hair dryer, Cleaning products, Shampoo, Hot water" },
+            { icon: "bed", title: "Bedroom and laundry", subtitle: "Essentials, Hangers, Bed linen, Iron, Safe" },
+            { icon: "tv", title: "Entertainment", subtitle: "TV with standard cable/satellite" },
+            { icon: "thermometer", title: "Heating and cooling", subtitle: "Air conditioning, Ceiling fan" },
+            { icon: "wifi", title: "Internet and office", subtitle: "Wifi, Dedicated workspace" },
+            { icon: "chef-hat", title: "Kitchen and dining", subtitle: "Kitchen, Fridge, Microwave, Coffee maker" },
+            { icon: "shield-check", title: "Home safety", subtitle: "Smoke alarm, Fire extinguisher, First aid kit" }
+        ];
+
+        // --- 2. AUTO-SUGGEST LOGIC ---
+        const locationInput = document.getElementById('search-location');
+        const suggestionsBox = document.getElementById('suggestions-box');
+        let debounceTimer;
+
+        locationInput.addEventListener('input', (e) => {
+            const query = e.target.value;
+            clearTimeout(debounceTimer);
+            if (query.length < 3) {
+                suggestionsBox.classList.add('hidden');
+                return;
+            }
+
+            debounceTimer = setTimeout(() => fetchSuggestions(query), 300);
+        });
+
+        async function fetchSuggestions(query) {
+            try {
+                const res = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&apiKey=${GEOAPIFY_KEY}`);
+                const data = await res.json();
+                renderSuggestions(data.features);
+            } catch (err) {
+                console.error("Error fetching suggestions:", err);
+            }
+        }
+
+        function renderSuggestions(features) {
+            suggestionsBox.innerHTML = '';
+            if (!features || features.length === 0) {
+                suggestionsBox.classList.add('hidden');
+                return;
+            }
+
+            features.forEach(feature => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                const address = feature.properties.formatted;
+                div.innerHTML = `<i data-lucide="map-pin" class="w-3 h-3 text-gray-400"></i> <span>${address}</span>`;
+                div.onclick = () => {
+                    locationInput.value = address.split(',')[0];
+                    suggestionsBox.classList.add('hidden');
+                    lucide.createIcons();
+                };
+                suggestionsBox.appendChild(div);
+            });
+            suggestionsBox.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!locationInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.classList.add('hidden');
+            }
+        });
+
+        // --- 3. VIEW STATE MANAGEMENT ---
+        const searchModal = document.getElementById('search-modal');
+        const resultsContainer = document.getElementById('results-container');
+        const appBackground = document.getElementById('app-background');
+        const detailsModal = document.getElementById('details-modal');
+
+        function performSearch() {
+            const loader = document.getElementById('loader');
+            const listContainer = document.getElementById('hotelsList');
+            const resultCount = document.getElementById('resultCount');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const userLocation = locationInput.value || "Popular Destinations";
+
+            // Transition: Hide Search Modal, Show Results
+            searchModal.classList.add('hidden');
+            appBackground.classList.add('hidden'); // Hide wallpaper
+            resultsContainer.classList.remove('hidden'); // Show white bg results
+            window.scrollTo(0, 0);
+
+            listContainer.innerHTML = '';
+            loader.classList.remove('hidden');
+            resultCount.innerText = "Searching...";
+            resultsTitle.innerText = `Stays in ${userLocation}`;
+
+            setTimeout(() => {
+                const shuffled = masterHotelList.sort(() => 0.5 - Math.random());
+                const selectedHotels = shuffled.slice(0, Math.floor(Math.random() * 8) + 8);
+                
+                const suffixes = ["City Centre", "Downtown", "Airport Zone", "North", "Old Town", "Financial District", "Bay Area"];
+
+                const displayHotels = selectedHotels.map(h => {
+                    let loc = h.location;
+                    if (userLocation !== "Popular Destinations") {
+                        const randomSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+                        loc = `${randomSuffix}, ${userLocation}`;
+                    } else {
+                        loc = `${suffixes[Math.floor(Math.random() * suffixes.length)]}, New York`;
+                    }
+                    return { ...h, location: loc };
+                });
+
+                renderHotels(displayHotels);
+                loader.classList.add('hidden');
+                resultCount.innerText = `${displayHotels.length} stays found`;
+                lucide.createIcons(); 
+            }, 800);
+        }
+
+        function returnToSearch() {
+            resultsContainer.classList.add('hidden');
+            appBackground.classList.remove('hidden');
+            searchModal.classList.remove('hidden');
+            searchModal.querySelector('.bg-white').classList.add('animate-slide-up');
+        }
+
+        function renderHotels(data) {
+            const listContainer = document.getElementById('hotelsList');
+            
+            data.forEach(hotel => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer group animate-fade-in";
+                card.onclick = () => openDetails(hotel);
+
+                card.innerHTML = `
+                    <div class="relative h-48 rounded-xl overflow-hidden mb-3">
+                        <img src="${hotel.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1">
+                            <i data-lucide="star" class="w-3 h-3 fill-black text-black"></i> ${hotel.rating}
+                        </div>
+                        <div class="absolute top-3 left-3 bg-white/30 backdrop-blur p-1.5 rounded-full">
+                            <i data-lucide="heart" class="w-4 h-4 text-white hover:fill-white transition"></i>
+                        </div>
+                    </div>
+                    <div class="px-1">
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-gray-900 text-lg">${hotel.name}</h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-2 truncate">${hotel.location}</p>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span class="font-bold text-lg">₹${hotel.price.toLocaleString()}</span>
+                            <span class="text-sm text-gray-500 font-normal">night</span>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        // --- 4. DETAILS LOGIC ---
+        function closeDetailsModal() {
+            detailsModal.classList.add('hidden');
+            document.body.style.overflow = ''; 
+        }
+
+        function openDetails(hotel) {
+            document.getElementById('detail-image').src = hotel.image;
+            document.getElementById('detail-name').innerText = hotel.name;
+            document.getElementById('detail-location').innerText = hotel.location;
+            document.getElementById('detail-rating').innerText = `${hotel.rating} · ${Math.floor(Math.random() * 200) + 50} reviews`;
+            document.getElementById('detail-price').innerText = `₹${hotel.price.toLocaleString()}`;
+            document.getElementById('detail-desc').innerText = hotel.desc;
+
+            const amenitiesContainer = document.getElementById('amenities-list');
+            amenitiesContainer.innerHTML = '';
+            
+            amenitiesData.forEach(item => {
+                amenitiesContainer.innerHTML += `
+                    <div class="flex items-start gap-4 pb-2">
+                        <i data-lucide="${item.icon}" class="w-6 h-6 text-gray-700 mt-1 shrink-0"></i>
+                        <div>
+                            <p class="font-semibold text-gray-900 text-[15px]">${item.title}</p>
+                            <p class="text-sm text-gray-500">${item.subtitle}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            detailsModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; 
+            lucide.createIcons();
+        }
+
+        // Init
+        document.getElementById('search-date').valueAsDate = new Date();
+        lucide.createIcons();
+
+    </script>
+</body>
+</html>

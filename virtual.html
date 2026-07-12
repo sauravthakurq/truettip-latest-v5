@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True Trip</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons Script -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --accent-color: #ffffff;
+            --deep-bg: #000000;
+            --panel-bg: rgba(10, 10, 10, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --blur-strength: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)),
+                url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        /* --- 1. Top Location Indicator (Top-Left Premium Box) --- */
+        .location-badge {
+            position: fixed;
+            top: 5px;
+            left: 5px;
+            z-index: 1003;
+            background: #000000;
+            padding: 14px 28px;
+            border-radius: 14px;
+            border: 2.5px solid rgba(255, 255, 255, 0.4);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ffffff;
+            opacity: 0;
+            transition: opacity 0.5s ease, transform 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.2) inset, 0 0 30px rgba(255, 255, 255, 0.1);
+            transform: translateX(-10px);
+        }
+
+        .location-badge.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* --- Back to Map Button --- */
+        .back-to-map {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 999;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.95);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .back-to-map:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateX(-2px);
+        }
+        
+        /* Hide back button when overlay is active */
+        .overlay.active ~ .back-to-map {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- 2. Right Side Navigation Trigger (Moved from Left to Right) --- */
+        .side-nav-trigger {
+            position: fixed;
+            right: 20px; /* Right side */
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1003;
+            width: 50px;
+            height: 50px;
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(var(--blur-strength));
+            -webkit-backdrop-filter: blur(var(--blur-strength));
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            
+            /* Visible on Overlay */
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-50%) scale(0.8);
+        }
+
+        .side-nav-trigger.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .side-nav-trigger:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .side-nav-trigger i {
+            color: white;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* --- 3. Side Panel (Right Side now) --- */
+        .side-panel {
+            position: fixed;
+            right: -320px; /* Hidden right */
+            top: 0;
+            height: 100%;
+            width: 320px;
+            background: rgba(5, 5, 5, 0.95);
+            border-left: 1px solid var(--glass-border); /* Border left */
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            z-index: 1004;
+            transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+        }
+
+        .side-panel.active {
+            right: 0;
+        }
+
+        .search-wrapper {
+            position: relative;
+            margin-top: 50px;
+            margin-bottom: 20px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            padding: 12px 12px 12px 40px;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            color: #888;
+            width: 16px;
+        }
+
+        .locations-list {
+            list-style: none;
+            flex-grow: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 5px;
+        }
+
+        .locations-list li {
+            padding: 16px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .locations-list li:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .close-panel-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px; /* Moved close button to left side of panel */
+            cursor: pointer;
+            padding: 5px;
+            color: white;
+        }
+
+        /* --- 4. Hero Section --- */
+        .hero-section {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to bottom, #fff, #999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        /* Updated Start Pill as Main Button - Premium Large Style */
+        .start-pill {
+            display: inline-block;
+            background-color: #000000; /* Pure Black */
+            color: #ffffff; /* White Text */
+            padding: 18px 48px;
+            border-radius: 50px;
+            font-size: 16px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 700;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7), 0 0 30px rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-pill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .start-pill:hover {
+            transform: translateY(-3px) scale(1.02);
+            background-color: #111;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 40px rgba(255,255,255,0.2);
+            border-color: #fff;
+        }
+        
+        .start-pill:hover::before {
+            left: 100%;
+        }
+        
+        .start-pill:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* --- 6. Overlay --- */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: black;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-view-btn {
+            position: absolute;
+            top: 60px;
+            right: 15px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(20,20,20,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1003;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-view-btn:hover {
+            background: white;
+            color: black;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+        }
+        
+        iframe.loaded {
+            opacity: 1;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        
+        /* Background Flow Animation Styles */
+        @keyframes scrollUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .scroll-col-fast { animation: scrollUp 55s linear infinite; }
+        .scroll-col-medium { animation: scrollUp 75s linear infinite; }
+        .scroll-col-slow { animation: scrollUp 95s linear infinite; }
+        
+        @media (max-width: 768px) {
+            .scroll-col-fast { animation-duration: 45s; }
+            .scroll-col-slow { animation-duration: 65s; }
+        }
+
+        .bg-flow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .bg-flow-grid {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 0 1rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .bg-flow-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .bg-flow-grid .flow-col:nth-child(4) {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .bg-flow-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .bg-flow-grid .flow-col:nth-child(3),
+            .bg-flow-grid .flow-col:nth-child(4) {
+                display: none;
+            }
+        }
+        
+        .flow-col {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .flow-images {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .flow-img {
+            width: 100%;
+            height: auto;
+            min-height: 250px;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            opacity: 0.85;
+            filter: brightness(0.7) grayscale(0.2);
+        }
+
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XSQ4TF99KT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XSQ4TF99KT');
+</script>
+</head>
+<body>
+    
+    <!-- Background Flow Animation -->
+    <div class="bg-flow-container">
+        <div class="bg-flow-grid">
+            <div class="flow-col">
+                <div class="flow-images scroll-col-slow">
+                    <img src="https://picsum.photos/id/10/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/15/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/28/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/42/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/10/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/15/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/28/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/42/600/800" class="flow-img" alt="">
+                </div>
+            </div>
+            <div class="flow-col">
+                <div class="flow-images scroll-col-fast">
+                    <img src="https://picsum.photos/id/11/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/29/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/54/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/72/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/11/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/29/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/54/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/72/600/750" class="flow-img" alt="">
+                </div>
+            </div>
+            <div class="flow-col">
+                <div class="flow-images scroll-col-medium">
+                    <img src="https://picsum.photos/id/12/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/57/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/84/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/122/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/12/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/57/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/84/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/122/600/800" class="flow-img" alt="">
+                </div>
+            </div>
+            <div class="flow-col">
+                <div class="flow-images scroll-col-slow">
+                    <img src="https://picsum.photos/id/13/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/58/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/193/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/235/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/13/600/750" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/58/600/800" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/193/600/700" class="flow-img" alt="">
+                    <img src="https://picsum.photos/id/235/600/750" class="flow-img" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. Location Badge -->
+    <div class="location-badge" id="locationBadge">
+        Exploring: Maldives
+    </div>
+
+    <!-- 2. Right Side Trigger (Map Icon) -->
+    <div class="side-nav-trigger" id="mapTrigger" onclick="toggleSidePanel()">
+        <i data-lucide="map"></i>
+    </div>
+
+    <!-- 3. Side Panel -->
+    <div class="side-panel" id="sidePanel">
+        <div class="close-panel-btn" onclick="toggleSidePanel()">
+            <i data-lucide="x"></i>
+        </div>
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="Search destination..." onkeyup="filterLocations()">
+            <i data-lucide="search" class="search-icon"></i>
+        </div>
+        <ul class="locations-list" id="locationsList"></ul>
+    </div>
+
+    <!-- 4. Hero Section -->
+    <div class="hero-section">
+        <div class="hero-text">
+            <div class="hero-subtitle">Interactive Tour</div>
+            <div class="hero-title">True<br>Trip</div>
+        </div>
+
+        <!-- REPLACED BUTTON WITH PILL -->
+        <div class="start-pill" onclick="open360('maldives_bungalow')">Start 360 View</div>
+    </div>
+
+    <!-- 5. Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="close-view-btn" onclick="close360()">
+            <i data-lucide="x"></i>
+        </div>
+        <iframe id="viewerFrame" src="" allowfullscreen></iframe>
+    </div>
+    
+    <!-- Back Button (Hidden when overlay active) -->
+    <button class="back-to-map" onclick="window.location.href='index.html#chat'">
+        <i data-lucide="arrow-left"></i>
+        <span>Back to Chat</span>
+    </button>
+
+    <script>
+        // --- Full Data ---
+        const places = {
+            'gateway_of_india': "https://www.google.com/maps/embed?pb=!4v1689628000000!6m8!1m7!1sCAoSLEFGMVFpcE5vXzV2XzV2XzV2XzV2XzV2XzV2XzV2XzV2XzV2!2m2!1d18.9219841!2d72.8346535!3f134.12!4f-5.12!5f0.7820865974627469",
+            'taj_mahal': "https://www.google.com/maps/embed?pb=!4v1729777200000!6m8!1m7!1sCAoSLEFGMVFpcE5obnFXbDJlcVdEM0JZT0hfaXB2cGVSOWY4NFNjdWN4ejFia0Fw!2m2!1d27.1751448!2d78.0421422!3f354.46!4f4.319999999999993!5f0.7820865974627469",
+            'eiffel_tower': "https://www.google.com/maps/embed?pb=!4v1729777300000!6m8!1m7!1sCAoSLEFGMVFpcE1wVXQ4Tk5CTjcyeFJYcWtGd0VvZExjS0h4b1N0Wk5qR3F6dW9v!2m2!1d48.8583736!2d2.2944426!3f264.77!4f2.450000000000017!5f0.4000000000000002",
+            'colosseum': "https://www.google.com/maps/embed?pb=!4v1729777400000!6m8!1m7!1sCAoSLEFGMVFpcE1EbHd4MUtvV0d3ejFPMmpsVzJ6VFo1S2NpSVFCUVVHb2RLU3lF!2m2!1d41.890251!2d12.492373!3f95.09!4f-1.8499999999999943!5f0.7820865974627469",
+            'statue_of_liberty': "https://www.google.com/maps/embed?pb=!4v1729777500000!6m8!1m7!1sCAoSLEFGMVFpcE5HdHhPN2twMnlSNjNkOTRwTlB3ak5XR2RzT3FJSWV5NWZ2bDlN!2m2!1d40.6892494!2d-74.0445004!3f344!4f10!5f0.7820865974627469",
+            'great_wall': "https://www.google.com/maps/embed?pb=!4v1729777600000!6m8!1m7!1sCAoSLEFGMVFpcFBqVG5la3FpU3p0VHBZbVJTU2o0V1UxR3JNcjJVN19jM1d1dUFN!2m2!1d40.4319077!2d116.5703749!3f45!4f0!5f0.7820865974627469",
+            'machu_picchu': "https://www.google.com/maps/embed?pb=!4v1729777700000!6m8!1m7!1sCAoSLEFGMVFpcE5hV1JhOVlOUmR5Y19QaGp4dXlZbExjcGdGaXItb1JQYXFJOHJJ!2m2!1d-13.1630682!2d-72.5451287!3f68!4f-1!5f0.4000000000000002",
+            'pyramids_of_giza': "https://www.google.com/maps/embed?pb=!4v1729777800000!6m8!1m7!1sCAoSLEFGMVFpcE5lQjE5dm5lN2xMS1J0TEJtTmlSdFZnck8tOVBwT2hobERLUXZz!2m2!1d29.9792345!2d31.1342019!3f315!4f0!5f0.7820865974627469",
+            'christ_redeemer': "https://www.google.com/maps/embed?pb=!4v1729777900000!6m8!1m7!1sCAoSLEFGMVFpcE55MVliZ3R4cVJjcDR2S3hWUUxhckNFbzdDZDl2emYtQ0R4ZXpV!2m2!1d-22.951911!2d-43.2104872!3f175!4f0!5f0.7820865974627469",
+            'london_eye': "https://www.google.com/maps/embed?pb=!4v1729778000000!6m8!1m7!1sCAoSLEFGMVFpcE5abVlmSlJNbjY3bTVzbGJ4NFdHc3B4Q2ZfSnp2YW15RW5Zc2xZ!2m2!1d51.503324!2d-0.119543!3f350!4f0!5f0.7820865974627469",
+            'sydney_opera': "https://www.google.com/maps/embed?pb=!4v1729778100000!6m8!1m7!1sCAoSLEFGMVFpcE1QbXpnYnAtZGZkaTl6aU5uQl9IYlNkaUl5N2NhRlRyTzNnS1Nj!2m2!1d-33.8567844!2d151.2152967!3f190!4f20!5f0.7820865974627469",
+            'burj_khalifa': "https://www.google.com/maps/embed?pb=!4v1729778200000!6m8!1m7!1sCAoSLEFGMVFpcFBVY3Y0OTUxQjZ5RllRcHZhM2c0SmFNRW1mSkVlR3kycmctNW1v!2m2!1d25.197197!2d55.2743764!3f315!4f10!5f0.7820865974627469",
+            'acropolis': "https://www.google.com/maps/embed?pb=!4v1729778300000!6m8!1m7!1sCAoSLEFGMVFpcE9DeDZZOFhXcXZJSFgwR3NiT3hOc0QzYk1OS0QzVDRsTzFSU2tN!2m2!1d37.971532!2d23.7265946!3f78!4f-5!5f0.7820865974627469",
+            'grand_canyon': "https://www.google.com/maps/embed?pb=!4v1729778400000!6m8!1m7!1sCAoSLEFGMVFpcE1raV9HUnJadGlwS2FOdExybXB6c3V5ZzRJTTVqak5HSk9aOUJN!2m2!1d36.1069642!2d-112.1129972!3f90!4f-10!5f0.7820865974627469",
+            'niagara_falls': "https://www.google.com/maps/embed?pb=!4v1729778500000!6m8!1m7!1sCAoSLEFGMVFpcE1zRVlLbGpST2xSWjFJb2hsMHVodlB5d0lLM1Jhd3Y2VGlJY1dJ!2m2!1d43.0790839!2d-79.0746568!3f0!4f0!5f0.7820865974627469",
+            'mount_fuji': "https://www.google.com/maps/embed?pb=!4v1729778600000!6m8!1m7!1sCAoSLEFGMVFpcE0yaXdWLVNzTzJvMURuVlFub1dPWEpNUHZXcjdXa01JdHRkX2tj!2m2!1d35.3606255!2d138.7273634!3f45!4f0!5f0.7820865974627469",
+            'angkor_wat': "https://www.google.com/maps/embed?pb=!4v1729778700000!6m8!1m7!1sCAoSLEFGMVFpcE4xR3BwZmNzVFh4VXZYUlFKN2FPSjJtTUswaGJURVFPb3lMZE1n!2m2!1d13.4124693!2d103.8669857!3f0!4f0!5f0.7820865974627469",
+            'santorini': "https://www.google.com/maps/embed?pb=!4v1729778800000!6m8!1m7!1sCAoSLEFGMVFpcE9USzVmdkJRc2p2YkM1WjdhcDhsVFJ3cjVJQV9jTWxQb0Y1XzMw!2m2!1d36.3931562!2d25.4615092!3f132!4f0!5f0.7820865974627469",
+            'petra': "https://www.google.com/maps/embed?pb=!4v1729778900000!6m8!1m7!1sCAoSLEFGMVFpcE5xVnRxV0RKVWpMUlh1R0FpbVJObU9vMnVPeVBpY0FmcTR1b0VF!2m2!1d30.3289634!2d35.4422072!3f26!4f0!5f0.7820865974627469",
+            'times_square': "https://www.google.com/maps/embed?pb=!4v1729779000000!6m8!1m7!1sCAoSLEFGMVFpcE1fcUQzTnhnVGpSaWR4ck5FTTZRWTc1TmFVRVNZbVd5MzJ5U2R3!2m2!1d40.7580!2d-73.9855!3f290!4f20!5f0.7820865974627469",
+            'brandenburg_gate': "https://www.google.com/maps/embed?pb=!4v1729779100000!6m8!1m7!1sCAoSLEFGMVFpcE5rbkl5S2N3OVFjZnR5R2VjYkRQWXk4S1ZiR2dNM2dkT3djbE1F!2m2!1d52.5162746!2d13.3777041!3f345!4f0!5f0.7820865974627469",
+            'st_basils': "https://www.google.com/maps/embed?pb=!4v1729779200000!6m8!1m7!1sCAoSLEFGMVFpcE1TQW9nV1dJdW9LOTM3WFl1Wm9lYlVjZXpGSnR1WU1Vd19hN3d5!2m2!1d55.752498!2d37.623082!3f180!4f10!5f0.7820865974627469",
+            'sagrada_familia': "https://www.google.com/maps/embed?pb=!4v1729779300000!6m8!1m7!1sCAoSLEFGMVFpcFBhNDg2VnJldlhud3N0YjI2RkxkTmY4cnN4aC1GNTlKM1JScEhF!2m2!1d41.4036299!2d2.1743558!3f90!4f20!5f0.7820865974627469",
+            'big_ben': "https://www.google.com/maps/embed?pb=!4v1729779400000!6m8!1m7!1sCAoSLEFGMVFpcE5veXBMYjdrV1hSdG5lN0RkVGZqak5yNTVrVHNtYzB5WnZ6QUNz!2m2!1d51.5007292!2d-0.1246254!3f350!4f0!5f0.7820865974627469",
+            'victoria_falls': "https://www.google.com/maps/embed?pb=!4v1729779500000!6m8!1m7!1sCAoSLEFGMVFpcE1YN1M3dFdYd19YN3dIS3UwZXBpWWhiY19VeEFSM0M5bFpvc0pr!2m2!1d-17.924299!2d25.857223!3f0!4f0!5f0.7820865974627469",
+            'stonehenge': "https://www.google.com/maps/embed?pb=!4v1729779600000!6m8!1m7!1sCAoSLEFGMVFpcE5FZ2lKQjBURnl6SWV6VXVtdlFObm5rbm5VY1p2dDlMU3R4NHlN!2m2!1d51.178882!2d-1.826215!3f90!4f-5!5f0.7820865974627469",
+            'forbidden_city': "https://www.google.com/maps/embed?pb=!4v1729779700000!6m8!1m7!1sCAoSLEFGMVFpcE1pM0RmVEdGWTJERlVWSUNOR0tKR1BYVnpRMG1ncDVYMTh3TWhv!2m2!1d39.9163443!2d116.3971556!3f180!4f0!5f0.7820865974627469",
+            'golden_gate': "https://www.google.com/maps/embed?pb=!4v1729779800000!6m8!1m7!1sCAoSLEFGMVFpcFBUUmNGWEl0QW1OZFJZNGctcV95U2NCS0pwRkY3eHV1eGZxZEtV!2m2!1d37.8199286!2d-122.4782551!3f250!4f20!5f0.7820865974627469",
+            'mount_rushmore': "https://www.google.com/maps/embed?pb=!4v1729779900000!6m8!1m7!1sCAoSLEFGMVFpcE5TU0hGZnFlazZGU1ZvQThENVJDbzFVVjJNM3V1aG93TjlBbl9F!2m2!1d43.8791025!2d-103.4590667!3f0!4f0!5f0.7820865974627469",
+            'chichen_itza': "https://www.google.com/maps/embed?pb=!4v1729780000000!6m8!1m7!1sCAoSLEFGMVFpcE9yS0N4clFpS2x2c1U4NDJkbnJvZ0hIejdUSmx6YVdETUt6eHhN!2m2!1d20.6842849!2d-88.5677826!3f65!4f0!5f0.7820865974627469",
+            'opera_house_sydney': "https://www.google.com/maps/embed?pb=!4v1729780100000!6m8!1m7!1sCAoSLEFGMVFpcE1QbXpnYnAtZGZkaTl6aU5uQl9IYlNkaUl5N2NhRlRyTzNnS1Nj!2m2!1d-33.8567844!2d151.2152967!3f190!4f20!5f0.7820865974627469",
+            
+            // Top 40 International Destinations
+            'istanbul': "https://www.google.com/maps/embed?pb=!4v1700000000000!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d41.0082!2d28.9784!3f0!4f0!5f0.7820865974627469",
+            'london': "https://www.google.com/maps/embed?pb=!4v1700000000001!6m8!1m7!1sCAoSLEFGMVFpcE1qVnJ1cDlvNk9OM2Z6Nl9NVGx0dW5XU3pJX1VlS3JmT2tJ!2m2!1d51.5074!2d-0.1278!3f0!4f0!5f0.7820865974627469",
+            'dubai': "https://www.google.com/maps/embed?pb=!4v1700000000002!6m8!1m7!1sCAoSLEFGMVFpcE5iVjF5b1RlZzZ6RzJwYV95Y3VlUzJfY3pJX1VlS3JmT2tJ!2m2!1d25.1972!2d55.2744!3f0!4f0!5f0.7820865974627469",
+            'antalya': "https://www.google.com/maps/embed?pb=!4v1700000000003!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d36.8969!2d30.7133!3f0!4f0!5f0.7820865974627469",
+            'paris': "https://www.google.com/maps/embed?pb=!4v1700000000004!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d48.8584!2d2.2945!3f0!4f0!5f0.7820865974627469",
+            'hong_kong': "https://www.google.com/maps/embed?pb=!4v1700000000005!6m8!1m7!1sCAoSLEFGMVFpcE5iVjF5b1RlZzZ6RzJwYV95Y3VlUzJfY3pJX1VlS3JmT2tJ!2m2!1d22.3193!2d114.1694!3f0!4f0!5f0.7820865974627469",
+            'bangkok': "https://www.google.com/maps/embed?pb=!4v1700000000006!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d13.7563!2d100.5018!3f0!4f0!5f0.7820865974627469",
+            'new_york': "https://www.google.com/maps/embed?pb=!4v1700000000007!6m8!1m7!1sCAoSLEFGMVFpcE1qVnJ1cDlvNk9OM2Z6Nl9NVGx0dW5XU3pJX1VlS3JmT2tJ!2m2!1d40.7128!2d-74.0060!3f0!4f0!5f0.7820865974627469",
+            'cancun': "https://www.google.com/maps/embed?pb=!4v1700000000008!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d21.1619!2d-86.8515!3f0!4f0!5f0.7820865974627469",
+            'mecca': "https://www.google.com/maps/embed?pb=!4v1700000000009!6m8!1m7!1sCAoSLEFGMVFpcE5iVjF5b1RlZzZ6RzJwYV95Y3VlUzJfY3pJX1VlS3JmT2tJ!2m2!1d21.4225!2d39.8262!3f0!4f0!5f0.7820865974627469",
+            'singapore': "https://www.google.com/maps/embed?pb=!4v1700000000010!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d1.3521!2d103.8198!3f0!4f0!5f0.7820865974627469",
+            'tokyo': "https://www.google.com/maps/embed?pb=!4v1700000000011!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d35.6762!2d139.6503!3f0!4f0!5f0.7820865974627469",
+            'rome': "https://www.google.com/maps/embed?pb=!4v1700000000012!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d41.8902!2d12.4922!3f0!4f0!5f0.7820865974627469",
+            'milan': "https://www.google.com/maps/embed?pb=!4v1700000000013!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d45.4642!2d9.1900!3f0!4f0!5f0.7820865974627469",
+            'seoul': "https://www.google.com/maps/embed?pb=!4v1700000000014!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d37.5665!2d126.9780!3f0!4f0!5f0.7820865974627469",
+            'madrid': "https://www.google.com/maps/embed?pb=!4v1700000000015!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d40.4168!2d-3.7038!3f0!4f0!5f0.7820865974627469",
+            'barcelona': "https://www.google.com/maps/embed?pb=!4v1700000000016!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d41.3851!2d2.1734!3f0!4f0!5f0.7820865974627469",
+            'amsterdam': "https://www.google.com/maps/embed?pb=!4v1700000000017!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d52.3676!2d4.9041!3f0!4f0!5f0.7820865974627469",
+            'kuala_lumpur': "https://www.google.com/maps/embed?pb=!4v1700000000018!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d3.1390!2d101.6869!3f0!4f0!5f0.7820865974627469",
+            'los_angeles': "https://www.google.com/maps/embed?pb=!4v1700000000019!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d34.0522!2d-118.2437!3f0!4f0!5f0.7820865974627469",
+            'las_vegas': "https://www.google.com/maps/embed?pb=!4v1700000000020!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d36.1699!2d-115.1398!3f0!4f0!5f0.7820865974627469",
+            'orlando': "https://www.google.com/maps/embed?pb=!4v1700000000021!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d28.5383!2d-81.3792!3f0!4f0!5f0.7820865974627469",
+            'phuket': "https://www.google.com/maps/embed?pb=!4v1700000000022!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d7.8804!2d98.3923!3f0!4f0!5f0.7820865974627469",
+            'pattaya': "https://www.google.com/maps/embed?pb=!4v1700000000023!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d12.9236!2d100.8825!3f0!4f0!5f0.7820865974627469",
+            'macau': "https://www.google.com/maps/embed?pb=!4v1700000000024!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d22.1987!2d113.5439!3f0!4f0!5f0.7820865974627469",
+            'bali': "https://www.google.com/maps/embed?pb=!4v1700000000025!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d-8.4095!2d115.1889!3f0!4f0!5f0.7820865974627469",
+            'osaka': "https://www.google.com/maps/embed?pb=!4v1700000000026!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d34.6937!2d135.5023!3f0!4f0!5f0.7820865974627469",
+            'berlin': "https://www.google.com/maps/embed?pb=!4v1700000000027!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d52.5200!2d13.4050!3f0!4f0!5f0.7820865974627469",
+            'vienna': "https://www.google.com/maps/embed?pb=!4v1700000000028!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d48.2082!2d16.3738!3f0!4f0!5f0.7820865974627469",
+            'dublin': "https://www.google.com/maps/embed?pb=!4v1700000000029!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d53.3498!2d-6.2603!3f0!4f0!5f0.7820865974627469",
+            'miami': "https://www.google.com/maps/embed?pb=!4v1700000000030!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d25.7617!2d-80.1918!3f0!4f0!5f0.7820865974627469",
+            'cairo': "https://www.google.com/maps/embed?pb=!4v1700000000031!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d30.0444!2d31.2357!3f0!4f0!5f0.7820865974627469",
+            'riyadh': "https://www.google.com/maps/embed?pb=!4v1700000000032!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d24.7136!2d46.6753!3f0!4f0!5f0.7820865974627469",
+            'delhi': "https://www.google.com/maps/embed?pb=!4v1700000000033!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d28.6139!2d77.2090!3f0!4f0!5f0.7820865974627469",
+            'mumbai': "https://www.google.com/maps/embed?pb=!4v1700000000034!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d19.0760!2d72.8777!3f0!4f0!5f0.7820865974627469",
+            'venice': "https://www.google.com/maps/embed?pb=!4v1700000000035!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d45.4408!2d12.3155!3f0!4f0!5f0.7820865974627469",
+            'lisbon': "https://www.google.com/maps/embed?pb=!4v1700000000036!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d38.7223!2d-9.1393!3f0!4f0!5f0.7820865974627469",
+            'prague': "https://www.google.com/maps/embed?pb=!4v1700000000037!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d50.0755!2d14.4378!3f0!4f0!5f0.7820865974627469",
+            'hanoi': "https://www.google.com/maps/embed?pb=!4v1700000000038!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d21.0285!2d105.8542!3f0!4f0!5f0.7820865974627469",
+            'sydney': "https://www.google.com/maps/embed?pb=!4v1700000000039!6m8!1m7!1sCAoSLEFGMVFpcE5fMkJWUzVpQ0JRSjBJX2hON1JJd3VkRk5Td0VWYzJmUUtB!2m2!1d-33.8688!2d151.2093!3f0!4f0!5f0.7820865974627469",
+            
+            // Top Indian Monuments
+            'taj_mahal_agra': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11089.043!2d78.042134!3d27.175015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x35d3e6f2076a9ba1!2sTaj%20Mahal!5e0!3m2!1sen!2sin!4v1234567890",
+            'red_fort_delhi': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11050.5!2d77.2405!3d28.6562!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347e!2sRed%20Fort!5e0!3m2!1sen!2sin!4v1234567890",
+            'gateway_india_mumbai': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3771.8!2d72.8350!3d18.9204!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c!2sGateway%20of%20India!5e0!3m2!1sen!2sin!4v1234567890",
+            'qutub_minar': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7750.2!2d77.1854!3d28.5245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d0266b!2sQutub%20Minar!5e0!3m2!1sen!2sin!4v1234567890",
+            'amber_fort_jaipur': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3533.2!2d75.8505!3d26.9855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db!2sAmber%20Fort!5e0!3m2!1sen!2sin!4v1234567890",
+            'golden_temple': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3430.2!2d74.8765!3d31.6200!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391964aa!2sGolden%20Temple!5e0!3m2!1sen!2sin!4v1234567890",
+            'india_gate_delhi': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3502.5!2d77.2295!3d28.6129!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390ce2!2sIndia%20Gate!5e0!3m2!1sen!2sin!4v1234567890",
+            'hawa_mahal': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3557.8!2d75.8267!3d26.9239!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db6!2sHawa%20Mahal!5e0!3m2!1sen!2sin!4v1234567890",
+            'mysore_palace': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3897.8!2d76.6552!3d12.3051!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baf7!2sMysore%20Palace!5e0!3m2!1sen!2sin!4v1234567890",
+            'ajanta_caves': "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3742.5!2d75.7033!3d20.5519!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bd90!2sAjanta%20Caves!5e0!3m2!1sen!2sin!4v1234567890"
+        };
+
+        const heaven = {
+            'santorini_greece': "https://www.google.com/maps/embed?pb=!4v1729780200000!6m8!1m7!1sCAoSLEFGMVFpcE5WSXdNaVJrYWJQOFR6V3l1V2tCd0wxLVBJX1J2TlFXaEt0UWJBeFY!2m2!1d36.3931562!2d25.4615092!3f132!4f0!5f0.7820865974627469",
+            'maldives_bungalow': "https://www.google.com/maps/embed?pb=!4v1768828988101!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ19tZmYwLWdF!2m2!1d4.434466105297177!2d72.95514561627826!3f36.85949817048122!4f-22.28090974324074!5f1.9587109090973311",
+            'bora_bora': "https://www.google.com/maps/embed?pb=!4v1729780400000!6m8!1m7!1sCAoSLEFGMVFpcE5hZHo3OVJYV3Nhb3F1b2R3OHBoWEw4YWJYTlF3RjBWdTJicG9N!2m2!1d-16.5004!2d-151.7415!3f60!4f5!5f0.7820865974627469",
+            'cinque_terre_italy': "https://www.google.com/maps/embed?pb=!4v1729780500000!6m8!1m7!1sCAoSLEFGMVFpcFBtWktybkh3UjI4U3FFZEM0V2VfVE9yd0JLZ0JlS0tiQ0p2eGhz!2m2!1d44.1349!2d9.6847!3f180!4f10!5f0.4000000000000002",
+            'plitvice_croatia': "https://www.google.com/maps/embed?pb=!4v1729780600000!6m8!1m7!1sCAoSLEFGMVFpcE1GaFBfWmtTd3FMblBfYlFtR2d2aVM1RWFLeFlGX3M3VlVmbzEy!2m2!1d44.8658!2d15.5820!3f90!4f0!5f0.7820865974627469",
+            'hallstatt_austria': "https://www.google.com/maps/embed?pb=!4v1729780700000!6m8!1m7!1sCAoSLEFGMVFpcE1RcUQ5NGdFQ2xNOVV0d0RyVU10ZWtQWnBJeFpNa3JVeWQ3Mk9F!2m2!1d47.5622!2d13.6493!3f45!4f5!5f0.7820865974627469",
+            'banff_canada': "https://www.google.com/maps/embed?pb=!4v1729780800000!6m8!1m7!1sCAoSLEFGMVFpcE9jMDFVM3Bid3d1dGpPYnp6a25XcTJSeFljUGpYRFVMSW5yRk5N!2m2!1d51.4968!2d-115.9281!3f270!4f10!5f0.4000000000000002",
+            'milford_sound_nz': "https://www.google.com/maps/embed?pb=!4v1729780900000!6m8!1m7!1sCAoSLEFGMVFpcE5pZ2J5VlVOd3I4WFJvcm9ZUE9pdW9LS0p2UzR0QlJqVmZ5YlRz!2m2!1d-44.6181!2d167.9175!3f150!4f5!5f0.7820865974627469",
+            'cappadocia_turkey': "https://www.google.com/maps/embed?pb=!4v1729781000000!6m8!1m7!1sCAoSLEFGMVFpcE9Ua0xqNjlJSGlINk9QSkpDd0puZklmSVgwTmhsV19nSU1YcnhN!2m2!1d38.6431!2d34.8288!3f0!4f0!5f0.7820865974627469",
+            'northern_lights_iceland': "https://www.google.com/maps/embed?pb=!4v1729781100000!6m8!1m7!1sCAoSLEFGMVFpcFBKV0hGYVdXOE1uR1NvY2N0TjF4OEdqU0x5Z21rMHVYSFZRWTkw!2m2!1d64.9631!2d-19.0208!3f350!4f0!5f0.7820865974627469",
+            'japan_bamboo_forest': "https://www.google.com/maps/embed?pb=!4v1729781200000!6m8!1m7!1sCAoSLEFGMVFpcE5OQjdJbzQwN2lUaG1uc2tQbVVJT1FoTE9hVGlXNkxscGN0THA0!2m2!1d35.0163!2d135.6775!3f0!4f0!5f0.7820865974627469",
+            'great_barrier_reef': "https://www.google.com/maps/embed?pb=!4v1729781300000!6m8!1m7!1sCAoSLEFGMVFpcFBkak5DSm9qSVZzWlF3b0xwRHN2V0tqa0dCQ21DMWxoem4zcW9J!2m2!1d-16.2864!2d145.6845!3f0!4f0!5f0.7820865974627469",
+            'antelope_canyon': "https://www.google.com/maps/embed?pb=!4v1729781400000!6m8!1m7!1sCAoSLEFGMVFpcE5xMmpZWl9BQ2VXdF9ab3VjTTF6Um1XUGtyYjNwbHhTSmljSjhF!2m2!1d36.8619!2d-111.3743!3f120!4f-10!5f0.7820865974627469",
+            'salar_de_uyuni': "https://www.google.com/maps/embed?pb=!4v1729781500000!6m8!1m7!1sCAoSLEFGMVFpcE9ZY3Z2TldHcWQ5Y2tsTUw0Qzd0TlJPRWcwYUJNUzNaeVNEeVFW!2m2!1d-20.1338!2d-67.4891!3f0!4f0!5f0.7820865974627469",
+            'angel_falls': "https://www.google.com/maps/embed?pb=!4v1729781600000!6m8!1m7!1sCAoSLEFGMVFpcE5QTjNmT0JjaDFjVFRQN0pJcFBiM1BpcWVWUFo5UXVuTHh5UVFJ!2m2!1d5.9709!2d-62.5362!3f45!4f0!5f0.7820865974627469",
+            'petra_jordan': "https://www.google.com/maps/embed?pb=!4v1729781700000!6m8!1m7!1sCAoSLEFGMVFpcE5xVnRxV0RKVWpMUlh1R0FpbVJObU9vMnVPeVBpY0FmcTR1b0VF!2m2!1d30.3289634!2d35.4422072!3f26!4f0!5f0.7820865974627469",
+            'ha_long_bay': "https://www.google.com/maps/embed?pb=!4v1729781800000!6m8!1m7!1sCAoSLEFGMVFpcE1Mc0tCV3VVVXh0MG52NmhZNkFCdlR3aXkzSjhBNWtrYW9sQ0tm!2m2!1d20.9101!2d107.1839!3f200!4f5!5f0.7820865974627469",
+            'jiuzhaigou_china': "https://www.google.com/maps/embed?pb=!4v1729781900000!6m8!1m7!1sCAoSLEFGMVFpcE5JZkF4WDFZdE4tck5fRlVhSGpFcUF2UjdqSGllQUFIZk04N3Fv!2m2!1d33.1749!2d103.9218!3f90!4f0!5f0.7820865974627469",
+            'amalfi_coast': "https://www.google.com/maps/embed?pb=!4v1729782000000!6m8!1m7!1sCAoSLEFGMVFpcFBXWVJWSjhpU3FZRkJiSVE0XzZvOWFmMEZjNUhGd2ZJSHJRVnBv!2m2!1d40.6340!2d14.6027!3f180!4f20!5f0.7820865974627469",
+            'fairy_pools_isle': "https://www.google.com/maps/embed?pb=!4v1729782100000!6m8!1m7!1sCAoSLEFGMVFpcE9kYVg3UHB1SXdBSFJEd1k5OWQ3UHNjTlBnZlp3UU83eWg5OWFN!2m2!1d57.2511!2d-6.3720!3f30!4f0!5f0.7820865974627469",
+            'lake_baikal': "https://www.google.com/maps/embed?pb=!4v1729782200000!6m8!1m7!1sCAoSLEFGMVFpcFBqWEZ4eDlJM0VHTFdMZ1ZxRmUzbnNzR2dKTnU4VE1WQzJLRFJN!2m2!1d53.3027!2d108.0047!3f0!4f0!5f0.7820865974627469",
+            'angkor_wat_sunrise': "https://www.google.com/maps/embed?pb=!4v1729782300000!6m8!1m7!1sCAoSLEFGMVFpcE4xR3BwZmNzVFh4VXZYUlFKN2FPSjJtTUswaGJURVFPb3lMZE1n!2m2!1d13.4124693!2d103.8669857!3f0!4f0!5f0.7820865974627469",
+            'torres_del_paine': "https://www.google.com/maps/embed?pb=!4v1729782400000!6m8!1m7!1sCAoSLEFGMVFpcE1kZlh1ZloySFZqUVBCb0E5TmY0MHNva3JidzU4Mk0yMTQ1SlM4!2m2!1d-51.2592!2d-73.0939!3f300!4f5!5f0.7820865974627469",
+            'kauai_hawaii': "https://www.google.com/maps/embed?pb=!4v1729782500000!6m8!1m7!1sCAoSLEFGMVFpcE5RVWlnMnlDbEl2OHJ1S2dOc3YtSkxVQk5OalFTNW5zckNabzFv!2m2!1d22.0964!2d-159.5261!3f180!4f20!5f0.7820865974627469",
+            'swiss_alps_jungfrau': "https://www.google.com/maps/embed?pb=!4v1729782600000!6m8!1m7!1sCAoSLEFGMVFpcFBQbV9LMVdPR2hnTWZjbmdRMnlLbnZac0dTbTlIMllRZjJWdzJN!2m2!1d46.5366!2d7.9626!3f15!4f-5!5f0.7820865974627469",
+            'palawan_philippines': "https://www.google.com/maps/embed?pb=!4v1729782700000!6m8!1m7!1sCAoSLEFGMVFpcE1XNGdMQ0dJT1V0Y0R6Z2M4dVg3QW5qS3ZXd3hlRjhJdXlMQW04!2m2!1d10.4114!2d119.1910!3f100!4f0!5f0.7820865974627469",
+            'yellowstone': "https://www.google.com/maps/embed?pb=!4v1729782800000!6m8!1m7!1sCAoSLEFGMVFpcFBvUWt5WFpJOTY4dEJuSjIxbERiUlFxcWh3NEUzVkVLUXI3eE5n!2m2!1d44.4605!2d-110.8282!3f220!4f10!5f0.7820865974627469",
+            'norwegian_fjords': "https://www.google.com/maps/embed?pb=!4v1729782900000!6m8!1m7!1sCAoSLEFGMVFpcFBxYkxUcl9tUmVzTkp6X3JyVzcyNkhFYWo1ZmlXQ3JqTjFwVkFv!2m2!1d62.0997!2d7.2050!3f150!4f-5!5f0.7820865974627469",
+            'trolltunga': "https://www.google.com/maps/embed?pb=!4v1729783000000!6m8!1m7!1sCAoSLEFGMVFpcFBpVHZ5T2N1R2d6eGZPZlM3TG9TQ3AwTDUzQW9vRFU0bVZvbmZP!2m2!1d60.1242!2d6.7430!3f60!4f-15!5f0.7820865974627469",
+            'bryce_canyon': "https://www.google.com/maps/embed?pb=!4v1729783100000!6m8!1m7!1sCAoSLEFGMVFpcE5Wa3BmRGlIaV9oNVQ0UjRGNmViUVBNWWI4dVhiMXFJSlpMRkRF!2m2!1d37.5930!2d-112.1871!3f30!4f-10!5f0.7820865974627469",
+            'venice_canals': "https://www.google.com/maps/embed?pb=!4v1729783200000!6m8!1m7!1sCAoSLEFGMVFpcE9VZlJvWXZ1WmJQdGtVU0FxVWlJQjlnUHV2OXVZdjB3bEFzdEN3!2m2!1d45.4343!2d12.3388!3f270!4f5!5f0.7820865974627469",
+            'iguazu_falls': "https://www.google.com/maps/embed?pb=!4v1729783300000!6m8!1m7!1sCAoSLEFGMVFpcE1UVnA2S3Z0WmJmT0JsNWZjX3NsMVJkMDZtUUJwc29nYU1fZ0ZR!2m2!1d-25.6953!2d-54.4367!3f120!4f0!5f0.7820865974627469",
+            'kerala_backwaters': "https://www.google.com/maps/embed?pb=!4v1729783400000!6m8!1m7!1sCAoSLEFGMVFpcE9tNG5VZ1FTRWwtN3dJZ2R2VXlBa19iVVpGeE1lSFRlbDVMNG9n!2m2!1d9.4981!2d76.3388!3f90!4f0!5f0.7820865974627469",
+            'garden_of_gods': "https://www.google.com/maps/embed?pb=!4v1729783500000!6m8!1m7!1sCAoSLEFGMVFpcE0zY2tZUXF2TEwwLUp1QVh4a1lwdVZEMXFMRTdoVDBmTTVVOHRD!2m2!1d38.8711!2d-104.8776!3f40!4f0!5f0.7820865974627469",
+            'lake_como': "https://www.google.com/maps/embed?pb=!4v1729783600000!6m8!1m7!1sCAoSLEFGMVFpcE1kVGtZNjJwUXh2ZWNOUUZlVzZ4UUhmU2ltcXJ1X1VfMHhBOTJF!2m2!1d45.9870!2d9.2646!3f240!4f10!5f0.7820865974627469",
+            'monument_valley': "https://www.google.com/maps/embed?pb=!4v1729783700000!6m8!1m7!1sCAoSLEFGMVFpcFBac1ZjOUp3cU1WU3BYY1dpYVVzNGt0N0FhWVJWMmd3aUpHTGdH!2m2!1d36.9982!2d-110.1005!3f0!4f0!5f0.7820865974627469",
+            'pamukkale_turkey': "https://www.google.com/maps/embed?pb=!4v1729783800000!6m8!1m7!1sCAoSLEFGMVFpcE5rRk8zbnNqMmFqRW5QVGpUdWxPNTFBQnktOVhQNmlhclI5QnJz!2m2!1d37.9167!2d29.1167!3f90!4f0!5f0.7820865974627469",
+            'seoraksan_korea': "https://www.google.com/maps/embed?pb=!4v1729783900000!6m8!1m7!1sCAoSLEFGMVFpcFBPeDVmSFZOY2Z1ckk4SFdJZXMwR2c0cGpuLWJZa3RlTGxrWUNV!2m2!1d38.1216!2d128.4652!3f50!4f5!5f0.7820865974627469",
+            'zermatt_matterhorn': "https://www.google.com/maps/embed?pb=!4v1729784000000!6m8!1m7!1sCAoSLEFGMVFpcFBfUThwSE9TdWNNRjVQZHZmeWRaSEJfcjNLR3V6a29hUW5iYlNz!2m2!1d45.9764!2d7.6586!3f25!4f-10!5f0.7820865974627469",
+            'li_river_china': "https://www.google.com/maps/embed?pb=!4v1729784100000!6m8!1m7!1sCAoSLEFGMVFpcE1nZHBWbVlmcjJvUm9CcTRzSURlQW9vUUtNZi1tdm5ScTNaajhJ!2m2!1d24.7740!2d110.4843!3f180!4f5!5f0.7820865974627469",
+            'tasmania_wineglass': "https://www.google.com/maps/embed?pb=!4v1729784200000!6m8!1m7!1sCAoSLEFGMVFpcFBmZnE0NVFhVW9kX05HOVhSM2RrTnZjNlJwWF9UbHZ5d0F0TnRr!2m2!1d-41.9371!2d148.2845!3f150!4f0!5f0.7820865974627469",
+            'faroe_islands': "https://www.google.com/maps/embed?pb=!4v1729784300000!6m8!1m7!1sCAoSLEFGMVFpcFB1RngzdVdEdlBOTXR4YjR4RlJXbzdadkhVZEZJYVg1azdBTGtP!2m2!1d62.0978!2d-7.3091!3f320!4f15!5f0.7820865974627469",
+            'lembeh_strait': "https://www.google.com/maps/embed?pb=!4v1729784400000!6m8!1m7!1sCAoSLEFGMVFpcE1kNE8zR0hJWXlzTXFKRE5yQjM5czNpeG9MY1k2bnNLS2pvOF9j!2m2!1d1.4519!2d125.2322!3f0!4f0!5f0.7820865974627469",
+            'arashiyama_japan': "https://www.google.com/maps/embed?pb=!4v1729784500000!6m8!1m7!1sCAoSLEFGMVFpcE5YQm0tWVlNZV9yNlBLbEFzRUw5MlVnSHR1RjdFSi1JelF3YlhB!2m2!1d35.0094!2d135.6776!3f0!4f0!5f0.7820865974627469",
+            'sossusvlei_namibia': "https://www.google.com/maps/embed?pb=!4v1729784600000!6m8!1m7!1sCAoSLEFGMVFpcFBnbGdOZENQeEl6NlBiUjVGRmE4S3lITlF4dDNfUXM5MjN4b0lY!2m2!1d-24.7378!2d15.2906!3f0!4f0!5f0.7820865974627469",
+            'blue_lagoon_iceland': "https://www.google.com/maps/embed?pb=!4v1729784700000!6m8!1m7!1sCAoSLEFGMVFpcE1sRzFUTDRDVXhxc1JuVmNjdEp4cUdtUllpVDlfVWpJNkF6eVhq!2m2!1d63.8804!2d-22.4492!3f180!4f0!5f0.7820865974627469",
+            'lofoten_islands': "https://www.google.com/maps/embed?pb=!4v1729784800000!6m8!1m7!1sCAoSLEFGMVFpcFBlaDF5c2RyZzl2MlU0YXlXMHBRWGdYZWlmWXdINFFkMnNkYkQw!2m2!1d68.1190!2d13.6111!3f230!4f10!5f0.7820865974627469",
+            'dead_sea': "https://www.google.com/maps/embed?pb=!4v1729784900000!6m8!1m7!1sCAoSLEFGMVFpcE5jdkJXb3g2YXB6bzFqZ0xrVjFpeXByRG5ENW5LQ2lZak0tVjFj!2m2!1d31.5580!2d35.4852!3f90!4f-15!5f0.7820865974627469",
+            'gilgit_baltistan': "https://www.google.com/maps/embed?pb=!4v1729785000000!6m8!1m7!1sCAoSLEFGMVFpcFBna1J5X1NweV9iT1BldGJ6VXZtZ1hRSFlrOVg4eHlNTDl1Y0dJ!2m2!1d35.2930!2d75.6339!3f60!4f-5!5f0.7820865974627469",
+            'yosemite_valley': "https://www.google.com/maps/embed?pb=!4v1729785100000!6m8!1m7!1sCAoSLEFGMVFpcE1oZWlNU3JlMm1qdkpLdnRGcE1DWHJHS0NxdVVhZmZqcnl2SEVz!2m2!1d37.8651!2d-119.5383!3f200!4f10!5f0.7820865974627469",
+            'sapa_vietnam': "https://www.google.com/maps/embed?pb=!4v1729785200000!6m8!1m7!1sCAoSLEFGMVFpcE1VYmV4VXpQNGRhVjJXUktMY2t5SUZxb1Jlb1JrbndnV09GMnFZ!2m2!1d22.3364!2d103.8437!3f30!4f5!5f0.7820865974627469",
+            'lencois_maranhenses': "https://www.google.com/maps/embed?pb=!4v1729785300000!6m8!1m7!1sCAoSLEFGMVFpcFB3TF9KeURwOXB5c1o4NzVQQjJRc0pnTEd6Y2tiV1RqOTVVVDBu!2m2!1d-2.5067!2d-43.0928!3f0!4f0!5f0.7820865974627469",
+            'rajasthan_forts': "https://www.google.com/maps/embed?pb=!4v1729785400000!6m8!1m7!1sCAoSLEFGMVFpcE5OdU9qRnBlQWZseTlfS3ZfTngwRHFrd2pnTlExZHRocHVMSENN!2m2!1d26.9855!2d75.8513!3f0!4f0!5f0.7820865974627469"
+        };
+        
+        const allPlacesMap = { ...places, ...heaven };
+
+        const readableNames = {
+            // Old
+            "Taj Mahal, India": "taj_mahal",
+            "Eiffel Tower, Paris": "eiffel_tower",
+            "Colosseum, Rome": "colosseum",
+            "Statue of Liberty, USA": "statue_of_liberty",
+            "Great Wall of China": "great_wall",
+            "Machu Picchu, Peru": "machu_picchu",
+            "Pyramids of Giza, Egypt": "pyramids_of_giza",
+            "Christ the Redeemer, Brazil": "christ_redeemer",
+            "London Eye, UK": "london_eye",
+            "Sydney Opera House, Australia": "sydney_opera",
+            "Burj Khalifa, Dubai": "burj_khalifa",
+            "Acropolis of Athens": "acropolis",
+            "Grand Canyon, USA": "grand_canyon",
+            "Niagara Falls, Canada": "niagara_falls",
+            "Mount Fuji, Japan": "mount_fuji",
+            "Angkor Wat, Cambodia": "angkor_wat",
+            "Santorini, Greece": "santorini",
+            "Petra, Jordan": "petra",
+            "Times Square, New York": "times_square",
+            "Brandenburg Gate, Berlin": "brandenburg_gate",
+            "St Basil's Cathedral, Moscow": "st_basils",
+            "Sagrada Familia, Barcelona": "sagrada_familia",
+            "Big Ben, London": "big_ben",
+            "Victoria Falls, Zambia": "victoria_falls",
+            "Stonehenge, UK": "stonehenge",
+            "Forbidden City, Beijing": "forbidden_city",
+            "Golden Gate Bridge, SF": "golden_gate",
+            "Mount Rushmore, USA": "mount_rushmore",
+            "Chichen Itza, Mexico": "chichen_itza",
+            "Gateway of India, Mumbai": "gateway_of_india",
+            
+            // Top 40 International Destinations (Rank 1-40)
+            "Istanbul, Turkey": "istanbul",
+            "London, UK": "london",
+            "Dubai, UAE (Burj Khalifa)": "dubai",
+            "Antalya, Turkey": "antalya",
+            "Paris, France (Eiffel Tower)": "paris",
+            "Hong Kong": "hong_kong",
+            "Bangkok, Thailand": "bangkok",
+            "New York City, USA": "new_york",
+            "Cancun, Mexico": "cancun",
+            "Mecca, Saudi Arabia": "mecca",
+            "Singapore": "singapore",
+            "Tokyo, Japan": "tokyo",
+            "Rome, Italy (Colosseum)": "rome",
+            "Milan, Italy": "milan",
+            "Seoul, South Korea": "seoul",
+            "Madrid, Spain": "madrid",
+            "Barcelona, Spain": "barcelona",
+            "Amsterdam, Netherlands": "amsterdam",
+            "Kuala Lumpur, Malaysia": "kuala_lumpur",
+            "Los Angeles, USA": "los_angeles",
+            "Las Vegas, USA": "las_vegas",
+            "Orlando, USA": "orlando",
+            "Phuket, Thailand": "phuket",
+            "Pattaya, Thailand": "pattaya",
+            "Macau, China": "macau",
+            "Bali, Indonesia": "bali",
+            "Osaka, Japan": "osaka",
+            "Berlin, Germany": "berlin",
+            "Vienna, Austria": "vienna",
+            "Dublin, Ireland": "dublin",
+            "Miami, USA": "miami",
+            "Cairo, Egypt": "cairo",
+            "Riyadh, Saudi Arabia": "riyadh",
+            "Delhi, India": "delhi",
+            "Mumbai, India": "mumbai",
+            "Venice, Italy": "venice",
+            "Lisbon, Portugal": "lisbon",
+            "Prague, Czech Republic": "prague",
+            "Hanoi, Vietnam": "hanoi",
+            "Sydney, Australia": "sydney",
+            
+            // Top Indian Monuments
+            "Taj Mahal, Agra": "taj_mahal_agra",
+            "Red Fort, Delhi": "red_fort_delhi",
+            "Gateway of India, Mumbai": "gateway_india_mumbai",
+            "Qutub Minar, Delhi": "qutub_minar",
+            "Amber Fort, Jaipur": "amber_fort_jaipur",
+            "Golden Temple, Amritsar": "golden_temple",
+            "India Gate, Delhi": "india_gate_delhi",
+            "Hawa Mahal, Jaipur": "hawa_mahal",
+            "Mysore Palace, Mysore": "mysore_palace",
+            "Ajanta Caves, Maharashtra": "ajanta_caves",
+            
+            // New Heaven Items
+            "Santorini (Oia), Greece": "santorini_greece",
+            "Maldives Water Bungalow": "maldives_bungalow",
+            "Bora Bora, French Polynesia": "bora_bora",
+            "Cinque Terre, Italy": "cinque_terre_italy",
+            "Plitvice Lakes, Croatia": "plitvice_croatia",
+            "Hallstatt, Austria": "hallstatt_austria",
+            "Banff National Park, Canada": "banff_canada",
+            "Milford Sound, New Zealand": "milford_sound_nz",
+            "Cappadocia, Turkey": "cappadocia_turkey",
+            "Northern Lights, Iceland": "northern_lights_iceland",
+            "Arashiyama Bamboo Forest, Japan": "japan_bamboo_forest",
+            "Great Barrier Reef, Australia": "great_barrier_reef",
+            "Antelope Canyon, USA": "antelope_canyon",
+            "Salar de Uyuni, Bolivia": "salar_de_uyuni",
+            "Angel Falls, Venezuela": "angel_falls",
+            "Petra, Jordan (Treasury)": "petra_jordan",
+            "Ha Long Bay, Vietnam": "ha_long_bay",
+            "Jiuzhaigou Valley, China": "jiuzhaigou_china",
+            "Amalfi Coast, Italy": "amalfi_coast",
+            "Fairy Pools, Scotland": "fairy_pools_isle",
+            "Lake Baikal, Russia": "lake_baikal",
+            "Angkor Wat (Sunrise)": "angkor_wat_sunrise",
+            "Torres del Paine, Chile": "torres_del_paine",
+            "Kauai, Hawaii": "kauai_hawaii",
+            "Swiss Alps (Jungfrau)": "swiss_alps_jungfrau",
+            "Palawan, Philippines": "palawan_philippines",
+            "Yellowstone, USA": "yellowstone",
+            "Norwegian Fjords": "norwegian_fjords",
+            "Trolltunga, Norway": "trolltunga",
+            "Bryce Canyon, USA": "bryce_canyon",
+            "Venice Canals, Italy": "venice_canals",
+            "Iguazu Falls, Argentina": "iguazu_falls",
+            "Kerala Backwaters, India": "kerala_backwaters",
+            "Garden of the Gods, USA": "garden_of_gods",
+            "Lake Como, Italy": "lake_como",
+            "Monument Valley, USA": "monument_valley",
+            "Pamukkale, Turkey": "pamukkale_turkey",
+            "Seoraksan, South Korea": "seoraksan_korea",
+            "Zermatt (Matterhorn)": "zermatt_matterhorn",
+            "Li River, China": "li_river_china",
+            "Wineglass Bay, Tasmania": "tasmania_wineglass",
+            "Faroe Islands": "faroe_islands",
+            "Lembeh Strait, Indonesia": "lembeh_strait",
+            "Arashiyama, Japan": "arashiyama_japan",
+            "Sossusvlei, Namibia": "sossusvlei_namibia",
+            "Blue Lagoon, Iceland": "blue_lagoon_iceland",
+            "Lofoten Islands, Norway": "lofoten_islands",
+            "Dead Sea, Jordan": "dead_sea",
+            "Gilgit-Baltistan, Pakistan": "gilgit_baltistan",
+            "Yosemite Valley, USA": "yosemite_valley",
+            "Sapa, Vietnam": "sapa_vietnam",
+            "Lencois Maranhenses, Brazil": "lencois_maranhenses",
+            "Rajasthan Forts, India": "rajasthan_forts"
+        };
+        
+        const listContainer = document.getElementById('locationsList');
+        const overlay = document.getElementById('overlay');
+        const iframe = document.getElementById('viewerFrame');
+        const sidePanel = document.getElementById('sidePanel');
+        const mapTrigger = document.getElementById('mapTrigger');
+        const locationBadge = document.getElementById('locationBadge');
+
+        lucide.createIcons();
+
+        function initList() {
+            listContainer.innerHTML = '';
+            const sortedNames = Object.keys(readableNames).sort();
+            sortedNames.forEach(name => {
+                const key = readableNames[name];
+                if(allPlacesMap[key]) {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<i data-lucide="map-pin" style="width:16px;"></i> ${name}`;
+                    li.onclick = () => {
+                        open360(key, name);
+                        sidePanel.classList.remove('active');
+                    };
+                    listContainer.appendChild(li);
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function toggleSidePanel() {
+            sidePanel.classList.toggle('active');
+        }
+
+        function filterLocations() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const items = listContainer.getElementsByTagName('li');
+            for (let i = 0; i < items.length; i++) {
+                const txt = items[i].textContent || items[i].innerText;
+                items[i].style.display = txt.toLowerCase().indexOf(input) > -1 ? "flex" : "none";
+            }
+        }
+
+        // --- Core Logic ---
+        function open360(key, name) {
+            // Default logic if name not provided
+            if(!name) {
+                // Find name from key
+                name = Object.keys(readableNames).find(k => readableNames[k] === key) || "Maldives Bungalow";
+            }
+
+            const url = allPlacesMap[key] || allPlacesMap['maldives_bungalow']; // Fallback
+
+            // 1. Show Map Trigger (Icon)
+            mapTrigger.classList.add('visible');
+
+            // 2. Update Location Badge (Top)
+            locationBadge.innerText = name;
+            locationBadge.classList.add('active');
+
+            // 3. Handle Iframe Loading
+            if (overlay.classList.contains('active')) {
+                // Switching while already open
+                iframe.src = url;
+            } else {
+                // Opening fresh
+                iframe.classList.remove('loaded');
+                iframe.src = url;
+                overlay.classList.add('active');
+                iframe.onload = () => iframe.classList.add('loaded');
+            }
+        }
+
+        function close360() {
+            overlay.classList.remove('active');
+            
+            // Hide Map Trigger & Badge
+            mapTrigger.classList.remove('visible');
+            locationBadge.classList.remove('active');
+            
+            iframe.classList.remove('loaded');
+            setTimeout(() => {
+                iframe.src = "";
+            }, 500);
+        }
+        
+        // Back to Map function - navigate directly to chat, no map
+        function backToMap() {
+            // Save that we're coming from 360 view
+            sessionStorage.setItem('returnFrom360', 'true');
+            
+            // Navigate directly to chat, not map
+            const currentChatId = sessionStorage.getItem('currentChatId');
+            window.location.href = 'index.html#chat';
+        }
+
+        // Close overlay if clicking outside iframe (on black bg)
+        overlay.addEventListener('click', (e) => {
+             // Only close if clicking the overlay div directly, not its children
+            if(e.target === overlay) {
+                close360();
+            }
+        });
+
+        // Init
+        initList();
+
+        // Close panel on outside click
+        document.addEventListener('click', (e) => {
+            if (sidePanel.classList.contains('active') && 
+                !sidePanel.contains(e.target) && 
+                !mapTrigger.contains(e.target)) {
+                sidePanel.classList.remove('active');
+            }
+        });
+
+    
+    // Android back button handler
+    window.addEventListener('popstate', function(event) {
+        if (overlay.classList.contains('active')) {
+            close360();
+        } else if (sidePanel.classList.contains('active')) {
+            toggleSidePanel();
+        } else {
+            backToMap();
+        }
+    });
+
+    // Push initial state so back button works
+    history.pushState(null, '', location.href);
+</script>
+</body>
+</html>
+

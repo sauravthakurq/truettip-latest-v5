@@ -1,0 +1,24 @@
+{
+  "name": "True Trip - AI Travel Planner",
+  "short_name": "True Trip",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "description": "Smart AI-powered travel planning app with personalized itineraries",
+  "icons": [
+    {
+      "src": "app.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "app.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

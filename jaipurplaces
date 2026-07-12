@@ -1,0 +1,710 @@
+const places = [
+    {
+        id: 1,
+        name: "Hawa Mahal",
+        subtitle: "The Palace of Winds",
+        category: "Palace · Historic Site · Photography Spot",
+        price: "₹50 entry for Indians, ₹200 for foreigners",
+        address: "Hawa Mahal Rd, Badi Choupad, J.D.A. Market, Pink City, Jaipur, Rajasthan 302002",
+        description: "This iconic five-story pink sandstone structure with 953 small windows (jharokhas) was built in 1799 by Maharaja Sawai Pratap Singh. Designed in the form of Lord Krishna's crown, it allowed royal ladies to observe street festivals without being seen. The intricate latticework provides natural air conditioning—giving it the name 'Palace of Winds.' Standing at the edge of the City Palace, it's 15 meters tall but only one room deep. The palace has no foundation and leans at an 87-degree angle. No stairs exist—only ramps connect floors for palanquin access.",
+        images: [
+            "https://i.postimg.cc/0QZw1kT7/hawamahal.webp",
+            "https://i.postimg.cc/W1hCDSTz/kirti-kalla-JRhvll-DBhzs-unsplash.jpg",
+            "https://i.postimg.cc/9QrK41C7/nikunj-mundra-W3q-Wt-MNw-Rf0-unsplash.jpg",
+            "https://i.postimg.cc/9QrK41Cq/pexels-chirag-biyani-2660484-9902399.jpg",
+            "https://i.postimg.cc/CxzXZJS8/pexels-shashank3240-5438964.jpg",
+            "https://i.postimg.cc/2SVMqTrv/ravi-shekhar-le-M072OEfs-A-unsplash.jpg"
+        ],
+        facts: [
+            "Built without foundation—leans at 87° angle",
+            "No stairs—only ramps connect floors for palanquin access",
+            "Original color: red and pink sandstone, not painted pink",
+            "Featured in BBC's 'Seven Wonders of India' documentary",
+            "953 windows (jharokhas) for ventilation and privacy",
+            "Designed to resemble Lord Krishna's crown"
+        ],
+        tips: [
+            { icon: "📸", title: "Best Photo Spot", text: "Capture from across the street at 8 AM for golden hour magic. The morning light illuminates the pink facade perfectly." },
+            { icon: "🕗", title: "Timing", text: "Visit at sunrise (6:30-7 AM) for empty shots and cool temperatures. Avoid mid-day crowds." },
+            { icon: "🌬️", title: "The Breeze", text: "Stand near jharokhas for natural cooling effect. The palace design creates a natural air conditioning system." },
+            { icon: "🎫", title: "Smart Entry", text: "Combine ticket with City Palace for better value. Saves ₹100 compared to separate tickets." },
+            { icon: "👟", title: "Good to Know", text: "The interior is small—focus on external architecture. Photography from outside is more impressive than inside." },
+            { icon: "💡", title: "Pro Tip", text: "Evening lighting (7-9 PM) makes Hawa Mahal magical. The illuminated palace is stunning against the night sky." }
+        ],
+        hotels: [
+            { name: "Trident Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2.5 km away", price: "₹8,000-12,000/night", link: "https://www.agoda.com/trident-jaipur/hotel/jaipur-in.html" },
+            { name: "Hotel Pearl Palace", category: "3-star Heritage", rating: "⭐⭐⭐", distance: "1 km", price: "₹2,500-4,000/night", link: "https://www.booking.com/hotel/in/pearl-palace.jaipur.html" },
+            { name: "Umaid Bhawan Heritage", category: "4-star Boutique", rating: "⭐⭐⭐⭐", distance: "1.2 km", price: "₹5,000-8,000/night", link: "https://www.umaidbhawan.com" },
+            { name: "Zostel Jaipur", category: "Hostel Budget", rating: "⭐⭐", distance: "800m", price: "₹600-1,200/bed", link: "https://www.zostel.com/zostel/jaipur/" },
+            { name: "Holiday Inn Jaipur", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "3 km", price: "₹6,000-9,000/night", link: "https://www.ihg.com/holidayinn" }
+        ]
+    },
+    {
+        id: 2,
+        name: "Amer Fort",
+        subtitle: "The Hilltop Royal Fortress",
+        category: "Fort · UNESCO World Heritage Site · Palace",
+        price: "₹100 Indians, ₹550 foreigners",
+        address: "Devisinghpura, Amer, Jaipur, Rajasthan 302001",
+        description: "A magnificent fort-palace built with pale yellow and pink sandstone and white marble. Constructed by Raja Man Singh I in 1592 and expanded by Jai Singh I, it spreads over 4 square kilometers and features Hindu architecture with Mughal influences. Famous for its mirror palace (Sheesh Mahal), Ganesh Pol gate, and Sukh Niwas (cool palace) with water channels. The fort walls run 30 km connecting to Jaigarh Fort. Underground tunnels were built for emergencies and secret passages.",
+        images: [
+            "https://i.postimg.cc/B6NKfSrh/amer.webp",
+            "https://images.unsplash.com/photo-1682321136734-8cc95d0912be?w=800&q=80",
+            "https://images.unsplash.com/photo-1524310236631-76ae2751e44e?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026193-c6dd0108e2eb?w=800&q=80"
+        ],
+        facts: [
+            "Fort walls run 30 km connecting to Jaigarh Fort",
+            "Sheesh Mahal uses convex mirrors to create starlight effect with candles",
+            "Underground tunnel to Jaigarh Fort for emergencies and royal escapes",
+            "Filming location for Bollywood's 'Jodhaa Akbar' movie",
+            "Built over 100 years by multiple rulers",
+            "Has four main sections each with separate gates"
+        ],
+        tips: [
+            { icon: "🐘", title: "Elephant Ethics", text: "Avoid elephant rides; use jeep (₹150 per person) or walk. Elephants are often mistreated." },
+            { icon: "✨", title: "Light Show", text: "English show at 6:30 PM (winter), 7:30 PM (summer). Tickets available at gate." },
+            { icon: "📱", title: "Audio Guide", text: "₹150 for detailed history in multiple languages. Highly recommended." },
+            { icon: "🎭", title: "Cultural Evening", text: "Friday puppet shows at courtyard with traditional Rajasthani performances." },
+            { icon: "🚶", title: "Good to Know", text: "Wear comfortable shoes—lots of walking and climbing involved." },
+            { icon: "💧", title: "Stay Hydrated", text: "Carry water—limited availability inside. Summers can be extremely hot." }
+        ],
+        hotels: [
+            { name: "Amargarh Resort", category: "4-star Luxury", rating: "⭐⭐⭐⭐", distance: "500m", price: "₹6,000-9,000/night", link: "https://www.makemytrip.com/hotels/amargarh_resort-details-amer.html" },
+            { name: "Laxmi Palace Home Stay", category: "Heritage Homestay", rating: "⭐⭐⭐", distance: "1km", price: "₹2,000-3,500/night", link: "https://www.airbnb.co.in" },
+            { name: "Amer Fort View Hotel", category: "3-star Budget", rating: "⭐⭐⭐", distance: "300m", price: "₹1,800-3,000/night", link: "https://www.booking.com" },
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹12,000-20,000/night", link: "https://www.treeofliferesorts.com" },
+            { name: "Amer Youth Hostel", category: "Budget Hostel", rating: "⭐⭐", distance: "800m", price: "₹500-800/bed", link: "https://www.youthhostel.in" }
+        ]
+    },
+    {
+        id: 3,
+        name: "Jantar Mantar",
+        subtitle: "The Astronomical Marvel",
+        category: "Observatory · UNESCO World Heritage Site · Historical",
+        price: "₹50 Indians, ₹200 foreigners",
+        address: "Gangori Bazaar, J.D.A. Market, Pink City, Jaipur, Rajasthan 302002",
+        description: "Built by Maharaja Sawai Jai Singh II between 1727-1734, founder of Jaipur. He built 5 observatories across India; Jaipur's is the largest and best preserved. Contains 19 fixed instruments made of stone and marble for calculating celestial positions, predicting eclipses, and measuring time. The Samrat Yantra (sundial) is accurate to 2 seconds. Instruments are still used by astronomers today for research and education.",
+        images: [
+            "https://i.postimg.cc/qRQ3HJPK/jantarmantar.webp",
+            "https://images.unsplash.com/photo-1682321136734-8cc95d0912be?w=800&q=80",
+            "https://images.unsplash.com/photo-1718528565888-18e2d9239b82?w=800&q=80",
+            "https://images.unsplash.com/photo-1621926600808-1872f3302f1e?w=800&q=80"
+        ],
+        facts: [
+            "Samrat Yantra (sundial) accurate to 2 seconds",
+            "Instruments still used by astronomers today for calculations",
+            "Ram Yantra used to measure altitude of stars precisely",
+            "Featured in 'The Fall' movie (2006)",
+            "World's largest stone sundial",
+            "Built without any mortar—pure stone construction"
+        ],
+        tips: [
+            { icon: "🧭", title: "Must-See", text: "Samrat Yantra, Jai Prakash, Ram Yantra are the most impressive instruments." },
+            { icon: "☀️", title: "Best Time", text: "Noon (12-1 PM) for clear sundial shadows and accurate readings." },
+            { icon: "🎧", title: "Guide Essential", text: "₹300 for 45-min tour—without guide, it's just stone structures." },
+            { icon: "📸", title: "Photography", text: "Morning light best for details. Geometric patterns make great photos." },
+            { icon: "🎓", title: "Good to Know", text: "Each instrument serves specific astronomical purpose. Read plaques carefully." },
+            { icon: "⏰", title: "Time Needed", text: "Allocate 1.5-2 hours minimum to appreciate all instruments properly." }
+        ],
+        hotels: [
+            { name: "Samode Haveli", category: "5-star Heritage", rating: "⭐⭐⭐⭐⭐", distance: "800m", price: "₹12,000-20,000/night", link: "https://www.samode.com/samode-haveli-jaipur" },
+            { name: "Hotel Madhuban", category: "3-star Comfort", rating: "⭐⭐⭐", distance: "400m", price: "₹3,000-5,000/night", link: "https://www.goibibo.com" },
+            { name: "Alsisar Haveli", category: "4-star Heritage", rating: "⭐⭐⭐⭐", distance: "600m", price: "₹8,000-12,000/night", link: "https://www.alsisarhaveli.com" },
+            { name: "Moustache Hostel Jaipur", category: "Hostel Budget", rating: "⭐⭐", distance: "600m", price: "₹700-1,500/bed", link: "https://www.moustachehostel.com/jaipur-hostel" },
+            { name: "Hotel Arya Niwas", category: "3-star Budget", rating: "⭐⭐⭐", distance: "500m", price: "₹1,500-3,000/night", link: "https://www.aryaniwas.com" }
+        ]
+    },
+    {
+        id: 4,
+        name: "City Palace",
+        subtitle: "The Living Royal Residence",
+        category: "Palace · Museum · Royal Residence",
+        price: "₹400 Indians, ₹700 foreigners",
+        address: "Tulsi Marg, Gangori Bazaar, J.D.A. Market, Pink City, Jaipur, Rajasthan 302002",
+        description: "Occupies 1/7th of Jaipur's old city. A perfect blend of Rajasthani and Mughal architecture. Still home to Jaipur's royal family. Houses museums, courtyards, gardens, and Chandra Mahal. Built between 1729-1732 by Maharaja Sawai Jai Singh II. The palace complex includes the Mubarak Mahal, Maharani's Palace, and the armoury. Pritam Niwas Chowk has 4 gates representing seasons with intricate designs.",
+        images: [
+            "https://i.postimg.cc/63zvxWk0/citypalace.webp",
+            "https://images.unsplash.com/photo-1682583554426-b10847a7c7fa?w=800&q=80",
+            "https://images.unsplash.com/photo-1524305001634-2e490ca2885a?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026924-d4ede11c9d0e?w=800&q=80"
+        ],
+        facts: [
+            "Pritam Niwas Chowk has 4 gates representing seasons",
+            "Houses Maharaja Sawai Madho Singh I's 250kg clothes",
+            "Contains world's largest silver vessels (Gangajalis) in Guinness Book",
+            "Royal family still lives in private section (Chandra Mahal)",
+            "Seven-story Chandra Mahal is tallest structure in old city",
+            "Original architectural plans drawn by Vidyadhar Bhattacharya"
+        ],
+        tips: [
+            { icon: "🎨", title: "Photo Op", text: "Peacock Gate at Pritam Niwas Chowk is most photographed spot." },
+            { icon: "👗", title: "Royal Textiles", text: "See Maharani's Palace clothing collection—intricate designs." },
+            { icon: "🏺", title: "Weapons Gallery", text: "Impressive armory display with gold-plated weapons." },
+            { icon: "📅", title: "Time Needed", text: "Minimum 3 hours to explore properly. Half-day recommended." },
+            { icon: "👑", title: "Good to Know", text: "Composite ticket includes entry to multiple palaces. Better value." },
+            { icon: "🌅", title: "Best Time", text: "Morning 9-11 AM for fewer crowds and good lighting." }
+        ],
+        hotels: [
+            { name: "Rambagh Palace", category: "Taj Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1.2km", price: "₹25,000-50,000/night", link: "https://www.tajhotels.com/rambagh-palace-jaipur" },
+            { name: "Shahpura House", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "800m", price: "₹8,000-15,000/night", link: "https://www.shahpurahouse.com" },
+            { name: "Hotel Clarks Amer", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "1.5km", price: "₹5,000-9,000/night", link: "https://www.hotelclarks.com" },
+            { name: "Jai Mahal Palace", category: "5-star Taj Hotel", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹15,000-30,000/night", link: "https://www.tajhotels.com" },
+            { name: "Hotel Arya Niwas", category: "Budget Comfort", rating: "⭐⭐⭐", distance: "500m", price: "₹1,500-3,000/night", link: "https://www.aryaniwas.com" }
+        ]
+    },
+    {
+        id: 5,
+        name: "Jal Mahal",
+        subtitle: "The Floating Palace",
+        category: "Palace · Lake Palace · Photography Spot",
+        price: "View from road free",
+        address: "Amer Road, Jal Mahal, Amer, Jaipur, Rajasthan 302002",
+        description: "Situated in the middle of Man Sagar Lake, built in 1799 by Maharaja Madho Singh I. This five-story palace has four floors submerged underwater. Originally a hunting lodge, later used as a venue for royal duck shooting parties. Merges Rajput and Mughal architecture. The lake hosts migratory Siberian birds in winter. Currently closed for restoration but offers spectacular views from the road, especially at sunrise and sunset.",
+        images: [
+            "https://i.postimg.cc/xCgzVfwH/jalmahal.webp",
+            "https://images.unsplash.com/photo-1718528565888-18e2d9239b82?w=800&q=80",
+            "https://images.unsplash.com/photo-1653495483840-653fc125c3c0?w=800&q=80",
+            "https://images.unsplash.com/photo-1642993415400-787357e90203?w=800&q=80"
+        ],
+        facts: [
+            "Only top floor visible during dry season",
+            "Foundation uses special mortar for water resistance",
+            "Lake hosts migratory Siberian birds in winter months",
+            "Currently closed for restoration (view from road only)",
+            "Built without nails—interlocking stone construction",
+            "Man Sagar Lake created by damming Darbhawati River"
+        ],
+        tips: [
+            { icon: "🌅", title: "Best Time", text: "Sunrise or sunset for perfect reflections on water. Golden hour magic." },
+            { icon: "🦆", title: "Bird Watching", text: "November-February for migratory birds. Bring binoculars." },
+            { icon: "📸", title: "Photo Spot", text: "Jal Mahal View Point on Amer Road—best photography angle." },
+            { icon: "🚤", title: "Boat Rides", text: "Not available due to restoration. Check updates for reopening." },
+            { icon: "🌙", title: "Good to Know", text: "Evening lighting (7-10 PM) creates magical atmosphere." },
+            { icon: "🚗", title: "Parking", text: "Limited parking on Amer Road. Visit early to get spot." }
+        ],
+        hotels: [
+            { name: "Fairmont Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "3km", price: "₹12,000-20,000/night", link: "https://www.fairmont.com/jaipur" },
+            { name: "Country Inn & Suites", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "1.5km", price: "₹5,000-8,000/night", link: "https://www.radissonhotels.com" },
+            { name: "Hotel Meghniwas", category: "3-star Mid-range", rating: "⭐⭐⭐", distance: "2km", price: "₹2,500-4,000/night", link: "https://www.hotelmeghniwas.com" },
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2.5km", price: "₹10,000-18,000/night", link: "https://www.treeofliferesorts.com" },
+            { name: "Jaipur Inn", category: "Budget Hotel", rating: "⭐⭐", distance: "3km", price: "₹1,200-2,500/night", link: "https://www.jaipurinn.com" }
+        ]
+    },
+    {
+        id: 6,
+        name: "Nahargarh Fort",
+        subtitle: "The Tiger Fort",
+        category: "Fort · Viewpoint · Sunset Spot",
+        price: "₹50 Indians, ₹200 foreigners",
+        address: "Krishna Nagar, Brahampuri, Jaipur, Rajasthan 302002",
+        description: "Built in 1734 by Maharaja Sawai Jai Singh II and expanded in 1868. Name means 'abode of tigers'—legend says Nahar Singh Bhomia's spirit haunted construction. Offers panoramic Jaipur views from the Aravalli hills. Features Madhavendra Bhawan with 12 identical queen suites connected by corridors. Never attacked in history. Houses a wax museum and offers the best sunset views in Jaipur.",
+        images: [
+            "https://images.unsplash.com/photo-1637574026924-d4ede11c9d0e?w=800&q=80",
+            "https://images.unsplash.com/photo-1621926600808-1872f3302f1e?w=800&q=80",
+            "https://images.unsplash.com/photo-1667323331233-c71e1819927d?w=800&q=80"
+        ],
+        facts: [
+            "Never attacked in history—peaceful fort",
+            "Used as royal retreat and monsoon palace",
+            "James Bond film 'Octopussy' scenes shot here",
+            "Wax museum added in 2014 with historical figures",
+            "Madhavendra Bhawan has 12 identical queen suites",
+            "Connected to Jaigarh Fort through fortifications"
+        ],
+        tips: [
+            { icon: "🌇", title: "Sunset Essential", text: "Arrive by 5 PM for best sunset views. Stay for city lights after dark." },
+            { icon: "🍽️", title: "On-Site Café", text: "'Once Upon a Time' café with great views and decent food." },
+            { icon: "🚗", title: "Transport", text: "Auto/taxi to top, difficult walk uphill. Negotiate round trip." },
+            { icon: "📸", title: "Night View", text: "Jaipur lit up at night is spectacular. Bring tripod for photos." },
+            { icon: "🎬", title: "Good to Know", text: "Wax museum opens till 8 PM. Separate ticket ₹100." },
+            { icon: "🌡️", title: "Weather", text: "Carry jacket—evenings can be windy and cool on hilltop." }
+        ],
+        hotels: [
+            { name: "Nahargarh Haveli", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "1km", price: "₹4,000-7,000/night", link: "https://www.nahargarhhaveli.com" },
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹10,000-18,000/night", link: "https://www.treeofliferesorts.com/jaipur" },
+            { name: "Jaipur Marriott", category: "5-star Business", rating: "⭐⭐⭐⭐⭐", distance: "3.5km", price: "₹9,000-15,000/night", link: "https://www.marriott.com" },
+            { name: "Hilton Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "4km", price: "₹8,000-14,000/night", link: "https://www.hilton.com/jaipur" },
+            { name: "Jaipur Inn", category: "Budget Hotel", rating: "⭐⭐", distance: "3km", price: "₹1,200-2,500/night", link: "https://www.jaipurinn.com" }
+        ]
+    },
+    {
+        id: 7,
+        name: "Jaigarh Fort",
+        subtitle: "The Victory Fort",
+        category: "Fort · Museum · Historical",
+        price: "₹35 Indians, ₹85 foreigners",
+        address: "Devisinghpura, Amer, Jaipur, Rajasthan 302001",
+        description: "Built in 1726 by Maharaja Sawai Jai Singh II to protect Amer Fort. Houses the world's largest cannon on wheels—Jaivana Cannon. Connected to Amer Fort by a 2 km underground passage. Never conquered in battle. The fort features impressive water harvesting systems, armories, and offers 360-degree views of the surrounding landscape. Perfect preservation—no damage in centuries.",
+        images: [
+            "https://images.unsplash.com/photo-1642993415400-787357e90203?w=800&q=80",
+            "https://images.unsplash.com/photo-1723529983733-9a30e30d841d?w=800&q=80",
+            "https://images.unsplash.com/photo-1524310236631-76ae2751e44e?w=800&q=80"
+        ],
+        facts: [
+            "Jaivana Cannon: 50kg gunpowder, 35km range—world's largest",
+            "World's largest cannon ball collection on display",
+            "Treasury building with unique water collection system",
+            "Perfect preservation—no damage in centuries",
+            "Underground tunnel to Amer Fort for emergencies",
+            "Never been captured or conquered in battle"
+        ],
+        tips: [
+            { icon: "🎯", title: "Must See", text: "Jaivana Cannon and foundry where it was manufactured." },
+            { icon: "💧", title: "Water System", text: "Ingenious rainwater harvesting system—engineering marvel." },
+            { icon: "🔭", title: "View Points", text: "Highest point offers 360° views of Aravalli hills and Jaipur." },
+            { icon: "🕰️", title: "Time Needed", text: "2-3 hours minimum to explore properly." },
+            { icon: "🚶", title: "Good to Know", text: "Steep climb involved. Wear comfortable walking shoes." },
+            { icon: "🎫", title: "Combined Ticket", text: "Consider combined ticket with Amer Fort for savings." }
+        ],
+        hotels: [
+            { name: "Jaipur Marriott Hotel", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "4km", price: "₹9,000-15,000/night", link: "https://www.marriott.com" },
+            { name: "The Fern Residency", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "3km", price: "₹4,000-7,000/night", link: "https://www.fernhotels.com" },
+            { name: "Hotel Royal Heritage", category: "Heritage Boutique", rating: "⭐⭐⭐", distance: "2.5km", price: "₹2,000-3,500/night", link: "https://www.hotelroyalheritagejaipur.com" },
+            { name: "Fairmont Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "3.5km", price: "₹12,000-20,000/night", link: "https://www.fairmont.com" },
+            { name: "Amargarh Resort", category: "4-star Resort", rating: "⭐⭐⭐⭐", distance: "1km", price: "₹6,000-9,000/night", link: "https://www.makemytrip.com/hotels/amargarh_resort-details-amer.html" }
+        ]
+    },
+    {
+        id: 8,
+        name: "Birla Mandir",
+        subtitle: "The White Marble Temple",
+        category: "Temple · Religious · Architecture",
+        price: "Free entry",
+        address: "Tilak Nagar, Jawahar Lal Nehru Marg, Jaipur, Rajasthan 302004",
+        description: "Built in 1988 by the Birla Group. Dedicated to Lord Vishnu and Goddess Lakshmi. Made of pure white marble with intricate carvings depicting Hindu mythology. Illuminated beautifully at night with golden lighting. Peaceful atmosphere away from city chaos. No bells allowed inside to maintain silence. Features glass paintings and inscriptions from Gita and Upanishads. All castes welcomed—progressive approach.",
+        images: [
+            "https://i.postimg.cc/fL59QzGC/birltempl.webp",
+            "https://images.unsplash.com/photo-1723529748235-a43631788721?w=800&q=80",
+            "https://images.unsplash.com/photo-1534758607507-754e582adfa4?w=800&q=80",
+            "https://images.unsplash.com/photo-1682321136734-8cc95d0912be?w=800&q=80"
+        ],
+        facts: [
+            "No bells allowed inside—maintains peaceful silence",
+            "Glass paintings depict Hindu mythology stories",
+            "Inscriptions from Gita and Upanishads on walls",
+            "All castes welcomed—progressive approach to worship",
+            "Built with finest Makrana marble (same as Taj Mahal)",
+            "Three large domes represent different spiritual concepts"
+        ],
+        tips: [
+            { icon: "🌙", title: "Evening Visit", text: "7-8 PM for beautiful lighting and serene atmosphere." },
+            { icon: "🤫", title: "Silence Rule", text: "Respect the no-bell, quiet atmosphere. Maintain decorum." },
+            { icon: "📿", title: "Prasad", text: "Available at temple counter. Donation-based." },
+            { icon: "📸", title: "Photography", text: "Allowed outside, restricted inside sanctum. Respect signs." },
+            { icon: "👗", title: "Good to Know", text: "Dress modestly. Shoulders and knees covered required." },
+            { icon: "🕉️", title: "Ceremonies", text: "Evening aarti at 6 PM is beautiful spiritual experience." }
+        ],
+        hotels: [
+            { name: "Hilton Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "800m", price: "₹8,000-14,000/night", link: "https://www.hilton.com/jaipur" },
+            { name: "Hotel Clarks Amer", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "1km", price: "₹5,000-9,000/night", link: "https://www.hotelclarks.com" },
+            { name: "ITC Rajputana", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1.5km", price: "₹10,000-18,000/night", link: "https://www.itchotels.com" },
+            { name: "Lemon Tree Premier", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "2km", price: "₹5,000-9,000/night", link: "https://www.lemontreehotels.com" },
+            { name: "Hotel Paradise", category: "Budget Hotel", rating: "⭐⭐", distance: "500m", price: "₹1,000-2,000/night", link: "https://www.hotelparadisejaipur.com" }
+        ]
+    },
+    {
+        id: 9,
+        name: "Albert Hall Museum",
+        subtitle: "The Indo-Sarcenic Masterpiece",
+        category: "Museum · Architecture · Historical",
+        price: "₹40 Indians, ₹300 foreigners",
+        address: "Ram Niwas Garden, Kailash Puri, Adarsh Nagar, Jaipur, Rajasthan 302004",
+        description: "Oldest museum in Rajasthan, built in 1887. Named after Prince Albert. Indo-Sarcenic architecture blend. Houses Egyptian mummy, Persian carpets, miniature paintings, ivory work, and metal sculptures. Foundation stone laid by Prince Albert in 1876. Inspired by Victoria & Albert Museum, London. Night illumination makes it 'Jaipur's Jewel Box.' Houses rare coin collection from 6th century.",
+        images: [
+            "https://i.postimg.cc/j5v7Yxpg/alberthalll.webp",
+            "https://images.unsplash.com/photo-1682583554426-b10847a7c7fa?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026193-c6dd0108e2eb?w=800&q=80",
+            "https://images.unsplash.com/photo-1524305001634-2e490ca2885a?w=800&q=80"
+        ],
+        facts: [
+            "Foundation stone laid by Prince Albert in 1876",
+            "Inspired by Victoria & Albert Museum, London",
+            "Night illumination makes it 'Jaipur's Jewel Box'",
+            "Houses rare coin collection from 6th century",
+            "First museum of Rajasthan, opened to public in 1887",
+            "Architecture combines Indian, Islamic, and European styles"
+        ],
+        tips: [
+            { icon: "🌃", title: "Night View", text: "Illuminated 7-10 PM—best time for exterior photography." },
+            { icon: "🎨", title: "Collections", text: "Egyptian gallery and miniature paintings are highlights." },
+            { icon: "📚", title: "Library", text: "Rare manuscripts section on second floor—often missed." },
+            { icon: "⏰", title: "Timing", text: "9 AM-5 PM, 7-10 PM for night view. Closed on Mondays." },
+            { icon: "🎫", title: "Good to Know", text: "Photography allowed without flash. Video camera extra charge." },
+            { icon: "🌳", title: "Gardens", text: "Combine with Ram Niwas Garden visit—beautiful greenery." }
+        ],
+        hotels: [
+            { name: "ITC Rajputana", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1.2km", price: "₹10,000-18,000/night", link: "https://www.itchotels.com" },
+            { name: "Hotel Ramada", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "800m", price: "₹4,000-7,000/night", link: "https://www.wyndhamhotels.com" },
+            { name: "Trident Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹8,000-12,000/night", link: "https://www.agoda.com/trident-jaipur/hotel/jaipur-in.html" },
+            { name: "Samode Haveli", category: "5-star Heritage", rating: "⭐⭐⭐⭐⭐", distance: "1.5km", price: "₹12,000-20,000/night", link: "https://www.samode.com" },
+            { name: "Hotel Sweet Dream", category: "Budget Hotel", rating: "⭐⭐", distance: "600m", price: "₹800-1,800/night", link: "https://www.hotelsweetdreamjaipur.com" }
+        ]
+    },
+    {
+        id: 10,
+        name: "Govind Dev Ji Temple",
+        subtitle: "The Royal Temple of Krishna",
+        category: "Temple · Religious · Cultural",
+        price: "Free entry",
+        address: "City Palace Complex, Jaleb Chowk, J.D.A. Market, Pink City, Jaipur, Rajasthan 302002",
+        description: "Dedicated to Lord Krishna as Govind Dev Ji. Original deity brought from Vrindavan. Built in 1735 inside City Palace complex by Maharaja Sawai Jai Singh II. Considered one of Rajasthan's most important Krishna temples. The deity resembles Krishna's actual form according to belief. Seven daily aartis with royal family participation. No ticket needed—open to all devotees. Part of City Palace but has separate entrance. Architecture follows traditional Hindu temple design with beautiful marble work.",
+        images: [
+            "https://images.unsplash.com/photo-1723529748235-a43631788721?w=800&q=80",
+            "https://images.unsplash.com/photo-1534758607507-754e582adfa4?w=800&q=80",
+            "https://images.unsplash.com/photo-1642993415400-787357e90203?w=800&q=80"
+        ],
+        facts: [
+            "Deity resembles Krishna's actual form (according to belief)",
+            "7 daily aartis with royal family participation",
+            "No ticket needed—open to all devotees",
+            "Part of City Palace but separate entrance",
+            "Original idol brought from Vrindavan in 18th century",
+            "One of few temples where Krishna is worshipped as Govind Dev"
+        ],
+        tips: [
+            { icon: "🕉️", title: "Aarti Timings", text: "Mangla (5 AM), Rajbhog (10:30 AM), Sandhya (6:30 PM) are main aartis." },
+            { icon: "🌸", title: "Janmashtami", text: "Grand celebration if visiting August/September—plan ahead for crowds." },
+            { icon: "👣", title: "Footwear", text: "Keep at free counter outside. Security is strict about this." },
+            { icon: "🎶", title: "Bhajans", text: "Evening devotional songs (6-7 PM) create beautiful spiritual atmosphere." },
+            { icon: "👗", title: "Good to Know", text: "Dress conservatively. Photography strictly prohibited inside." },
+            { icon: "⏰", title: "Best Time", text: "Early morning or evening aarti for most authentic experience." }
+        ],
+        hotels: [
+            { name: "Rambagh Palace", category: "Taj Luxury", rating: "⭐⭐⭐⭐⭐", distance: "800m", price: "₹25,000-50,000/night", link: "https://www.tajhotels.com" },
+            { name: "Shahpura House", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "400m", price: "₹8,000-15,000/night", link: "https://www.shahpurahouse.com" },
+            { name: "Hotel Pearl Palace", category: "3-star Heritage", rating: "⭐⭐⭐", distance: "300m", price: "₹2,500-4,000/night", link: "https://www.booking.com" },
+            { name: "Umaid Bhawan Heritage", category: "4-star Boutique", rating: "⭐⭐⭐⭐", distance: "500m", price: "₹5,000-8,000/night", link: "https://www.umaidbhawan.com" },
+            { name: "Hotel Gangaur", category: "Budget Hotel", rating: "⭐⭐", distance: "300m", price: "₹1,500-3,000/night", link: "https://www.hotelgangaur.com" }
+        ]
+    },
+    {
+        id: 11,
+        name: "Rambagh Palace",
+        subtitle: "The Jewel of Jaipur",
+        category: "Palace Hotel · Heritage · Luxury",
+        price: "Hotel rates apply",
+        address: "Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005",
+        description: "Former residence of Maharaja of Jaipur, converted to Taj luxury hotel. Built 1835 as garden house, expanded 1925. Spread over 47 acres. One of world's finest palace hotels. Originally garden house for queen's favorite handmaiden. Hosted Queen Elizabeth, Prince Charles, Jackie Kennedy. Polo bar has original royal polo mallets. Peacocks roam freely in gardens. Architecture blends Rajput and Mughal styles with European influences.",
+        images: [
+            "https://images.unsplash.com/photo-1682583554426-b10847a7c7fa?w=800&q=80",
+            "https://images.unsplash.com/photo-1682321136734-8cc95d0912be?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026924-d4ede11c9d0e?w=800&q=80"
+        ],
+        facts: [
+            "Originally garden house for queen's favorite handmaiden",
+            "Hosted Queen Elizabeth, Prince Charles, Jackie Kennedy",
+            "Polo bar has original royal polo mallets",
+            "Peacocks roam freely in 47-acre gardens",
+            "Converted to hotel in 1957 by Maharaja Sawai Man Singh II",
+            "Architecture blends Rajput, Mughal and European styles"
+        ],
+        tips: [
+            { icon: "☕", title: "Afternoon Tea", text: "₹2,500 per person—worth the royal experience in Rajput Room." },
+            { icon: "📸", title: "Gardens", text: "Free to walk (with permission) during daylight hours." },
+            { icon: "🏇", title: "Polo Bar", text: "Historic bar with royal memorabilia and vintage photos." },
+            { icon: "💎", title: "Suite Tours", text: "Sometimes offered if not occupied—ask concierge politely." },
+            { icon: "🍽️", title: "Good to Know", text: "Reservations required for restaurants. Smart casual dress code." },
+            { icon: "🎨", title: "Art Collection", text: "Ask about guided tour of palace art and artifacts." }
+        ],
+        hotels: [
+            { name: "Jai Mahal Palace", category: "Taj Heritage", rating: "⭐⭐⭐⭐⭐", distance: "1.5km", price: "₹15,000-30,000/night", link: "https://www.tajhotels.com" },
+            { name: "Alsisar Haveli", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "2km", price: "₹6,000-12,000/night", link: "https://www.alsisarhaveli.com" },
+            { name: "ITC Rajputana", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹10,000-18,000/night", link: "https://www.itchotels.com" },
+            { name: "Hilton Jaipur", category: "5-star Business", rating: "⭐⭐⭐⭐⭐", distance: "1.8km", price: "₹8,000-14,000/night", link: "https://www.hilton.com" },
+            { name: "Hotel Meghniwas", category: "Mid-range Hotel", rating: "⭐⭐⭐", distance: "2.5km", price: "₹2,500-4,000/night", link: "https://www.hotelmeghniwas.com" }
+        ]
+    },
+    {
+        id: 12,
+        name: "Sisodia Rani Ka Bagh",
+        subtitle: "The Queen's Garden Palace",
+        category: "Garden · Palace · Photography",
+        price: "₹50 entry",
+        address: "Agra Road, 8 km from Jaipur, Rajasthan 302031",
+        description: "Built in 1728 by Maharaja Sawai Jai Singh II for his second queen Sisodia. Terraced Mughal-style gardens with fountains, water channels, pavilions, and murals depicting Radha-Krishna stories. Built to ease queen's homesickness for Udaipur. Murals show complete Krishna Leela stories. Three levels representing different garden styles. Less crowded alternative to other tourist spots. Perfect for photography with beautiful floral arrangements and architectural details.",
+        images: [
+            "https://images.unsplash.com/photo-1718528565888-18e2d9239b82?w=800&q=80",
+            "https://images.unsplash.com/photo-1697730288821-62c119fb7c5d?w=800&q=80",
+            "https://images.unsplash.com/photo-1723529983733-9a30e30d841d?w=800&q=80"
+        ],
+        facts: [
+            "Built to ease queen's homesickness for Udaipur",
+            "Murals show complete Krishna Leela stories",
+            "Three levels representing different garden styles",
+            "Less crowded alternative to other tourist spots",
+            "Named after Sisodia queen from Udaipur",
+            "Water channels still functional after 300 years"
+        ],
+        tips: [
+            { icon: "🌅", title: "Best Time", text: "Early morning for bird watching and soft photography light." },
+            { icon: "🎨", title: "Murals", text: "Second floor has best preserved paintings—don't miss them." },
+            { icon: "💧", title: "Water Channels", text: "Still functional irrigation system—engineering marvel." },
+            { icon: "📸", title: "Photography", text: "Spring (Feb-Mar) for blooming flowers. Monsoon for greenery." },
+            { icon: "🚗", title: "Good to Know", text: "Auto/taxi needed. No public transport directly to garden." },
+            { icon: "⏰", title: "Timing", text: "8 AM-5 PM. Arrive early to avoid midday heat." }
+        ],
+        hotels: [
+            { name: "Lemon Tree Premier", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "3km", price: "₹5,000-9,000/night", link: "https://www.lemontreehotels.com" },
+            { name: "Hotel Royal Orchid", category: "Business Hotel", rating: "⭐⭐⭐⭐", distance: "2.5km", price: "₹3,500-6,000/night", link: "https://www.royalorchidhotels.com" },
+            { name: "Country Inn & Suites", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "2km", price: "₹5,000-8,000/night", link: "https://www.radissonhotels.com" },
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "3.5km", price: "₹10,000-18,000/night", link: "https://www.treeofliferesorts.com" },
+            { name: "Hotel Holiday Inn", category: "Budget Hotel", rating: "⭐⭐", distance: "2km", price: "₹1,500-3,000/night", link: "https://www.ihg.com" }
+        ]
+    },
+    {
+        id: 13,
+        name: "Maharaja Sawai Man Singh II Museum",
+        subtitle: "The Royal Collection Museum",
+        category: "Museum · Art · Historical",
+        price: "Included in City Palace ticket",
+        address: "City Palace Complex, Jaipur, Rajasthan 302002",
+        description: "Located within City Palace complex. Houses personal collections of Jaipur's rulers—textiles, weapons, manuscripts, paintings, and royal artifacts. Formerly the palace's private audience hall. Named after last ruling Maharaja of Jaipur. Contains world's largest carpet (Persian, 18th century). Royal costume gallery with ceremonial dresses. Original architectural plans of Jaipur city. The museum showcases the opulent lifestyle of Jaipur royalty through centuries.",
+        images: [
+            "https://i.postimg.cc/j2JVpX28/museum.jpg",
+            "https://images.unsplash.com/photo-1682583554426-b10847a7c7fa?w=800&q=80",
+            "https://images.unsplash.com/photo-1524310236631-76ae2751e44e?w=800&q=80"
+        ],
+        facts: [
+            "Named after last ruling Maharaja of Jaipur",
+            "Contains world's largest carpet (Persian, 18th century)",
+            "Royal costume gallery with ceremonial dresses",
+            "Original architectural plans of Jaipur city",
+            "Houses Maharaja's personal weapons collection",
+            "Textile gallery shows 500 years of fashion evolution"
+        ],
+        tips: [
+            { icon: "🎭", title: "Textile Section", text: "Don't miss royal wedding attire and embroidery details." },
+            { icon: "⚔️", title: "Armory", text: "Unique daggers and swords collection with jewel-encrusted handles." },
+            { icon: "📜", title: "Manuscripts", text: "Illustrated religious texts in gold leaf—rare collection." },
+            { icon: "🎫", title: "Ticket", text: "Combined with City Palace—no separate ticket needed." },
+            { icon: "📸", title: "Good to Know", text: "Photography allowed without flash. No video cameras." },
+            { icon: "⏰", title: "Time Allocation", text: "Allocate 1.5 hours minimum for this museum alone." }
+        ],
+        hotels: [
+            { name: "Rambagh Palace", category: "Luxury Taj", rating: "⭐⭐⭐⭐⭐", distance: "1.2km", price: "₹25,000-50,000/night", link: "https://www.tajhotels.com" },
+            { name: "Shahpura House", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "800m", price: "₹8,000-15,000/night", link: "https://www.shahpurahouse.com" },
+            { name: "Hotel Clarks Amer", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "1km", price: "₹5,000-9,000/night", link: "https://www.hotelclarks.com" },
+            { name: "Umaid Bhawan Heritage", category: "4-star Boutique", rating: "⭐⭐⭐⭐", distance: "600m", price: "₹5,000-8,000/night", link: "https://www.umaidbhawan.com" },
+            { name: "Hotel Arya Niwas", category: "Budget Hotel", rating: "⭐⭐", distance: "500m", price: "₹1,500-3,000/night", link: "https://www.aryaniwas.com" }
+        ]
+    },
+    {
+        id: 14,
+        name: "Chand Baori",
+        subtitle: "The Ancient Stepwell",
+        category: "Stepwell · Architecture · Historical",
+        price: "₹50 entry",
+        address: "Abhaneri Village, Dausa District, 95 km from Jaipur, Rajasthan 303313",
+        description: "Located in Abhaneri village (95km from Jaipur). Built 8th-9th century by King Chand of Nikumbh dynasty. 3,500 symmetrical steps descending 13 stories (30m deep). One of India's largest and deepest stepwells. Temperature at bottom 5-6°C cooler than top. Used for water conservation and community gatherings. Featured in movies: 'The Dark Knight Rises', 'The Fall'. Architectural marvel with perfect geometric precision and symmetry.",
+        images: [
+            "https://i.postimg.cc/9M17Hm6B/chandbaori.webp",
+            "https://images.unsplash.com/photo-1621926600808-1872f3302f1e?w=800&q=80",
+            "https://images.unsplash.com/photo-1653495483840-653fc125c3c0?w=800&q=80",
+            "https://images.unsplash.com/photo-1667323331233-c71e1819927d?w=800&q=80"
+        ],
+        facts: [
+            "3,500 narrow steps in perfect symmetry",
+            "Temperature at bottom 5-6°C cooler than top",
+            "Featured in movies: 'The Dark Knight Rises', 'The Fall'",
+            "Used for water conservation and community gatherings",
+            "13 stories deep (approx 100 feet)",
+            "Built in 9th century—over 1100 years old"
+        ],
+        tips: [
+            { icon: "🚗", title: "Transport", text: "Hire car (2.5 hours from Jaipur) or join tour group." },
+            { icon: "🌡️", title: "Temperature", text: "Feel temperature drop as you descend—dramatic difference." },
+            { icon: "📸", title: "Photography", text: "Mid-day (11 AM-2 PM) for shadow patterns on steps." },
+            { icon: "🏺", title: "Combined Visit", text: "Visit nearby Harshat Mata Temple—same complex." },
+            { icon: "💧", title: "Good to Know", text: "No swimming allowed. Water not for drinking." },
+            { icon: "👟", title: "Footwear", text: "Wear comfortable shoes—lots of steps to climb back up." }
+        ],
+        hotels: [
+            { name: "Chand Baori View Hotel", category: "Basic Lodge", rating: "⭐", distance: "200m", price: "₹800-1,500/night", link: "#" },
+            { name: "Abhaneri Homestay", category: "Local Homestay", rating: "⭐", distance: "500m", price: "₹600-1,200/night", link: "#" },
+            { name: "Dausa Heritage Hotel", category: "3-star Comfort", rating: "⭐⭐⭐", distance: "15km", price: "₹2,000-3,500/night", link: "#" },
+            { name: "Jaipur Return Day Trip", category: "Recommended", rating: "⭐⭐⭐⭐", distance: "95km", price: "Car hire ₹3000-5000", link: "#" },
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "85km", price: "₹10,000-18,000/night", link: "https://www.treeofliferesorts.com" }
+        ]
+    },
+    {
+        id: 15,
+        name: "Jaipur Zoo",
+        subtitle: "The Biological Park",
+        category: "Zoo · Family · Nature",
+        price: "₹50 Indians, ₹100 foreigners",
+        address: "Ram Niwas Garden, Ashok Nagar, Jaipur, Rajasthan 302007",
+        description: "Established 1877, one of India's oldest zoos. Spread over 33 acres in Ram Niwas Garden. Houses indigenous species including tigers, leopards, hyenas, crocodiles, and various birds. Originally called 'Albert Park Zoo'. Focus on Rajasthan native species. Successful breeding program for desert animals. Attached to natural history museum. Family-friendly destination with educational programs and conservation initiatives.",
+        images: [
+            "https://i.postimg.cc/yd3sKBrJ/Screenshot-2026-01-14-at-6-49-37-AM.png",
+            "https://images.unsplash.com/photo-1718528565888-18e2d9239b82?w=800&q=80",
+            "https://images.unsplash.com/photo-1642993415400-787357e90203?w=800&q=80"
+        ],
+        facts: [
+            "Originally called 'Albert Park Zoo' (1877)",
+            "Focus on Rajasthan native species conservation",
+            "Successful breeding program for desert animals",
+            "Attached to natural history museum",
+            "One of India's oldest zoos (4th oldest)",
+            "33 acres with natural habitat enclosures"
+        ],
+        tips: [
+            { icon: "🦁", title: "Best Time", text: "Morning feeding times (9-10 AM) for active animals.", special: true },
+            { icon: "🐅", title: "Big Cats", text: "Siberian tigers and Indian leopards most active early morning.", special: true },
+            { icon: "🌳", title: "Garden", text: "Combine with Ram Niwas Garden visit—beautiful surroundings.", special: true },
+            { icon: "📅", title: "Closed", text: "Tuesdays—plan visit accordingly.", special: true },
+            { icon: "💧", title: "Good to Know", text: "Carry water and hats—limited shade in some areas." },
+            { icon: "👶", title: "Family Tip", text: "Stroller-friendly paths. Baby changing facilities available." }
+        ],
+        hotels: [
+            { name: "ITC Rajputana", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "800m", price: "₹10,000-18,000/night", link: "https://www.itchotels.com" },
+            { name: "Hotel Ramada", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "600m", price: "₹4,000-7,000/night", link: "https://www.wyndhamhotels.com" },
+            { name: "Trident Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1.5km", price: "₹8,000-12,000/night", link: "https://www.agoda.com" },
+            { name: "Samode Haveli", category: "5-star Heritage", rating: "⭐⭐⭐⭐⭐", distance: "1km", price: "₹12,000-20,000/night", link: "https://www.samode.com" },
+            { name: "Hotel Sweet Dream", category: "Budget Hotel", rating: "⭐⭐", distance: "400m", price: "₹800-1,800/night", link: "https://www.hotelsweetdreamjaipur.com" }
+        ]
+    },
+    {
+        id: 16,
+        name: "Patthar Wale Ganesh Temple",
+        subtitle: "The Stone Ganesh Temple",
+        category: "Temple · Religious · Local",
+        price: "Free entry",
+        address: "Govindpura, Jhotwara, Jaipur, Rajasthan 302012",
+        description: "Small but significant temple dedicated to Lord Ganesh. Named for the stone idol discovered during construction. Known for wish fulfillment among locals. Idol discovered accidentally during digging. Considered very powerful by devotees. Evening aarti particularly beautiful. Less crowded than other city temples. Traditional architecture with marble and stone work. Peaceful atmosphere away from tourist crowds.",
+        images: [
+            "https://images.unsplash.com/photo-1723529748235-a43631788721?w=800&q=80",
+            "https://images.unsplash.com/photo-1534758607507-754e582adfa4?w=800&q=80",
+            "https://images.unsplash.com/photo-1697730288821-62c119fb7c5d?w=800&q=80"
+        ],
+        facts: [
+            "Idol discovered accidentally during digging",
+            "Considered very powerful for wish fulfillment",
+            "Evening aarti particularly beautiful",
+            "Less crowded than other city temples",
+            "Natural stone idol (not carved by humans)",
+            "Local belief: Wishes made here come true"
+        ],
+        tips: [
+            { icon: "🕯️", title: "Aarti", text: "7 PM evening aarti recommended—beautiful devotional atmosphere." },
+            { icon: "🙏", title: "Custom", text: "Make wish and tie thread—local tradition for fulfillment." },
+            { icon: "📿", title: "Prasad", text: "Modak (sweet) available Tuesdays—Ganesh's favorite offering." },
+            { icon: "🎋", title: "Ganesh Chaturthi", text: "Grand festival if visiting August/September—massive crowds." },
+            { icon: "👗", title: "Good to Know", text: "Dress modestly. Photography allowed in courtyard only." },
+            { icon: "⏰", title: "Timing", text: "6 AM-12 PM, 4-9 PM. Avoid lunch break closure." }
+        ],
+        hotels: [
+            { name: "Hotel Clarks Amer", category: "4-star Business", rating: "⭐⭐⭐⭐", distance: "1.5km", price: "₹5,000-9,000/night", link: "https://www.hotelclarks.com" },
+            { name: "Hilton Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1km", price: "₹8,000-14,000/night", link: "https://www.hilton.com" },
+            { name: "Country Inn & Suites", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "1.2km", price: "₹5,000-8,000/night", link: "https://www.radissonhotels.com" },
+            { name: "Jaipur Marriott", category: "5-star Business", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹9,000-15,000/night", link: "https://www.marriott.com" },
+            { name: "Hotel Paradise", category: "Budget Hotel", rating: "⭐⭐", distance: "800m", price: "₹1,000-2,000/night", link: "https://www.hotelparadisejaipur.com" }
+        ]
+    },
+    {
+        id: 17,
+        name: "Moti Dungri Ganesh Temple",
+        subtitle: "The Pearl Hill Temple",
+        category: "Temple · Religious · Hilltop",
+        price: "Free entry",
+        address: "Moti Dungri Road, Tilak Nagar, Jaipur, Rajasthan 302004",
+        description: "Situated on small hill (Moti Dungri means 'Pearl Hill'). Temple at base, palace on top. One of Jaipur's most popular Ganesh temples. Built by Seth Jai Ram Paliwal. Temple modeled after Scottish castle. Hilltop palace privately owned (not accessible). 5 PM aarti draws hundreds daily. Idol decorated differently each day. Offers good city views from temple courtyard. Scottish architecture unique among Jaipur temples.",
+        images: [
+            "https://i.postimg.cc/63zvxWk8/motidungriganeshji.webp",
+            "https://images.unsplash.com/photo-1534758607507-754e582adfa4?w=800&q=80",
+            "https://images.unsplash.com/photo-1723529748235-a43631788721?w=800&q=80",
+            "https://images.unsplash.com/photo-1682321136734-8cc95d0912be?w=800&q=80"
+        ],
+        facts: [
+            "Temple modeled after Scottish castle",
+            "Hilltop palace privately owned (not accessible)",
+            "5 PM aarti draws hundreds daily",
+            "Idol decorated differently each day",
+            "Built by wealthy merchant Seth Jai Ram Paliwal",
+            "Unique Scottish architecture in Rajasthani city"
+        ],
+        tips: [
+            { icon: "🌅", title: "View", text: "Good city views from temple courtyard—especially sunset." },
+            { icon: "🔔", title: "Aarti", text: "5 PM main aarti—arrive early for good spot." },
+            { icon: "👑", title: "Palace View", text: "Can see hilltop palace from below—no public access." },
+            { icon: "🚗", title: "Parking", text: "Limited—use auto/taxi. Street parking difficult." },
+            { icon: "📸", title: "Good to Know", text: "Photography allowed outside only. Respect temple rules." },
+            { icon: "🌙", title: "Evening Visit", text: "Beautiful lighting after sunset. Temple looks magical." }
+        ],
+        hotels: [
+            { name: "Fairmont Jaipur", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "2km", price: "₹12,000-20,000/night", link: "https://www.fairmont.com" },
+            { name: "Country Inn & Suites", category: "4-star Comfort", rating: "⭐⭐⭐⭐", distance: "1.5km", price: "₹5,000-8,000/night", link: "https://www.radissonhotels.com" },
+            { name: "Birla Temple View Hotel", category: "3-star Budget", rating: "⭐⭐⭐", distance: "500m", price: "₹2,000-3,500/night", link: "#" },
+            { name: "Hilton Jaipur", category: "5-star Business", rating: "⭐⭐⭐⭐⭐", distance: "1.2km", price: "₹8,000-14,000/night", link: "https://www.hilton.com" },
+            { name: "Hotel Meghniwas", category: "Mid-range Hotel", rating: "⭐⭐⭐", distance: "2km", price: "₹2,500-4,000/night", link: "https://www.hotelmeghniwas.com" }
+        ]
+    },
+    {
+        id: 18,
+        name: "Galtaji Temple",
+        subtitle: "The Monkey Temple Complex",
+        category: "Temple · Monkey Temple · Architecture",
+        price: "Free entry",
+        address: "Galtaji Road, Ghat Ki Guni, Jaipur, Rajasthan 302003",
+        description: "Ancient Hindu pilgrimage site in Aravalli hills. Complex of temples, pavilions, holy kunds (water tanks). Natural springs flow through seven tanks. Home to large monkey population. Believed Saint Galav meditated here. Natural springs never dry. Monkeys considered sacred. Sunrise/sunset particularly beautiful. Architecture includes multiple temples with painted walls and intricate carvings. Peaceful atmosphere amidst nature.",
+        images: [
+            "https://i.postimg.cc/k4wbPJ0N/galtaji.webp",
+            "https://images.unsplash.com/photo-1723529748235-a43631788721?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026924-d4ede11c9d0e?w=800&q=80",
+            "https://images.unsplash.com/photo-1642993415400-787357e90203?w=800&q=80"
+        ],
+        facts: [
+            "Believed Saint Galav meditated here",
+            "Natural springs never dry—perennial water source",
+            "Monkeys considered sacred—do not harm them",
+            "Sunrise/sunset particularly beautiful",
+            "Seven holy water tanks (kunds)",
+            "Temple complex built around natural springs"
+        ],
+        tips: [
+            { icon: "🥜", title: "Monkeys", text: "Don't carry food/open bags. Monkeys may snatch." },
+            { icon: "💧", title: "Holy Dip", text: "Locals bathe in kunds—respectful observation only." },
+            { icon: "👟", title: "Footwear", text: "Remove before entering temple areas—storage available." },
+            { icon: "📸", title: "Views", text: "Panoramic Jaipur views from top temple—worth climb." },
+            { icon: "🚶", title: "Good to Know", text: "Steep climb involved. Not suitable for elderly/disabled." },
+            { icon: "🌅", title: "Best Time", text: "Early morning for cool temperatures and active monkeys." }
+        ],
+        hotels: [
+            { name: "Tree of Life Resort", category: "5-star Luxury", rating: "⭐⭐⭐⭐⭐", distance: "1.5km", price: "₹10,000-18,000/night", link: "https://www.treeofliferesorts.com" },
+            { name: "Nahargarh Haveli", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "2km", price: "₹4,000-7,000/night", link: "https://www.nahargarhhaveli.com" },
+            { name: "Jaipur Inn", category: "Budget Hotel", rating: "⭐⭐", distance: "3km", price: "₹1,200-2,500/night", link: "https://www.jaipurinn.com" },
+            { name: "Chokhi Dhani Resort", category: "Ethnic Resort", rating: "⭐⭐⭐⭐", distance: "4km", price: "₹6,000-10,000/night", link: "https://www.chokhidhani.com" },
+            { name: "Galtaji View Homestay", category: "Local Homestay", rating: "⭐", distance: "500m", price: "₹800-1,500/night", link: "#" }
+        ]
+    },
+    {
+        id: 19,
+        name: "Raj Mandir Cinema",
+        subtitle: "The Art Deco Theatre",
+        category: "Cinema · Entertainment · Architecture",
+        price: "Movie ticket prices vary",
+        address: "Bhagwan Das Road, Panch Batti, C-Scheme, Jaipur, Rajasthan 302001",
+        description: "Iconic Art Deco style cinema hall built 1976. Known as 'Pride of Asia'. Famous for its unique auditorium design, star-shaped ceiling, and meringue-shaped dome. A must-visit for Bollywood movie experience. Built by Mehtab Chand Golcha. Seats 1,200 people in a single screen auditorium. Famous for its meringue-shaped dome and Art Deco interiors. Cultural landmark where watching a movie is an event in itself.",
+        images: [
+            "https://images.unsplash.com/photo-1682583554426-b10847a7c7fa?w=800&q=80",
+            "https://images.unsplash.com/photo-1637574026193-c6dd0108e2eb?w=800&q=80",
+            "https://images.unsplash.com/photo-1524310236631-76ae2751e44e?w=800&q=80"
+        ],
+        facts: [
+            "Built in 1976, designed by architect W.M. Namjoshi",
+            "Seats 1,200 people in a single screen auditorium",
+            "Famous for its meringue-shaped dome and Art Deco interiors",
+            "Known as 'Pride of Asia' among cinema halls",
+            "Owned by Golcha family of Rajasthan",
+            "Architecture inspired by Mughal and Art Deco styles"
+        ],
+        tips: [
+            { icon: "🎬", title: "Book Early", text: "Tickets sell out fast for popular movies—book online or early." },
+            { icon: "🍿", title: "Snacks", text: "Try the famous samosas and cold coffee at concession stand." },
+            { icon: "📸", title: "Architecture", text: "Arrive early to admire the interiors and take photos." },
+            { icon: "🎫", title: "Timing", text: "Check show timings online before visiting. Multiple shows daily." },
+            { icon: "👗", title: "Good to Know", text: "Dress nicely—locals treat cinema visits as special occasions." },
+            { icon: "💺", title: "Seating", text: "Diamond class recommended for best experience. Worth extra cost." }
+        ],
+        hotels: [
+            { name: "Pearl Palace Heritage", category: "Heritage Boutique", rating: "⭐⭐⭐⭐", distance: "500m", price: "₹3,000-5,000/night", link: "https://www.booking
