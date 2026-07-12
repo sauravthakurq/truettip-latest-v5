@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
     <title>True Trip</title>
     <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIlRydWUgVHJpcCAtIEFJIFRyYXZlbCBQbGFubmVyIiwKICAic2hvcnRfbmFtZSI6ICJUcnVlIFRyaXAiLAogICJzdGFydF91cmwiOiAiL2luZGV4Lmh0bWwiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmZmZmYiLAogICJ0aGVtZV9jb2xvciI6ICIjMDAwMDAwIiwKICAib3JpZW50YXRpb24iOiAicG9ydHJhaXQiLAogICJkZXNjcmlwdGlvbiI6ICJTbWFydCBBSS1wb3dlcmVkIHRyYXZlbCBwbGFubmluZyBhcHAgd2l0aCBwZXJzb25hbGl6ZWQgaXRpbmVyYXJpZXMiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJhcHAud2VicCIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvd2VicCIsCiAgICAgICJwdXJwb3NlIjogImFueSBtYXNrYWJsZSIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiYXBwLndlYnAiLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3dlYnAiLAogICAgICAicHVycG9zZSI6ICJhbnkgbWFza2FibGUiCiAgICB9CiAgXQp9Cg==">
     <link rel="icon" type="image/webp" href="app.webp">
@@ -2140,7 +2140,7 @@
             </svg>
         </button>
 
-        <div id="chat-form" class="fixed bottom-0 left-0 right-0 md:left-[60px] px-3 py-2 z-[120] pb-[64px] md:pb-3">
+        <div id="chat-form" class="fixed bottom-16 md:bottom-0 left-0 right-0 md:left-[60px] px-3 py-2 z-[120] pb-3">
             
             <div id="file-pills-container" class="mb-2 hidden">
                 <div class="flex flex-wrap gap-2 max-w-full mx-auto" id="file-pills"></div>
@@ -10186,8 +10186,8 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                         chatHeader.style.transform = 'translateY(-100%)';
                     }
                     if (chatForm && window.innerWidth < 768) {
-                        chatForm.style.transition = 'padding-bottom 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)';
-                        chatForm.style.paddingBottom = '8px';
+                        chatForm.style.transition = 'bottom 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                        chatForm.style.bottom = '0px';
                     }
                     
                     if (mapButton && mapButton.style.display !== 'none') {
@@ -10205,8 +10205,8 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                         chatHeader.style.transform = 'translateY(0)';
                     }
                     if (chatForm && window.innerWidth < 768) {
-                        chatForm.style.transition = 'padding-bottom 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)';
-                        chatForm.style.paddingBottom = '64px';
+                        chatForm.style.transition = 'bottom 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                        chatForm.style.bottom = '64px';
                     }
                     
                     if (mapButton && mapButton.style.display !== 'none') {
