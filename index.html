@@ -2772,15 +2772,15 @@
             </svg>
         </button>
 
-        <div id="chat-form" class="fixed bottom-16 md:bottom-0 left-0 right-0 md:left-[60px] px-3 py-2 z-[120] pb-3">
+        <div id="chat-form" class="fixed bottom-16 md:bottom-0 left-0 right-0 md:left-[60px] px-3 py-2 z-[120] pb-3" style="background: transparent !important; overflow: visible !important; pointer-events: none;">
 
             <div id="file-pills-container" class="mb-2 hidden">
                 <div class="flex flex-wrap gap-2 max-w-full mx-auto" id="file-pills"></div>
             </div>
 
-            <div class="mx-auto relative group" style="max-width: min(100%, 48rem);">
+            <div class="mx-auto relative group" style="max-width: min(100%, 48rem); overflow: visible !important; pointer-events: auto; background: transparent !important;">
                 <input type="file" id="file-upload-input" accept="image/*,.pdf,.doc,.docx" multiple class="hidden" onchange="handleFileUpload(event)">
-                <div class="bg-white/95 backdrop-blur-xl rounded-[28px] border border-gray-200/40 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_8px_32px_rgba(0,0,0,0.04)] flex flex-col" style="transition: border-color 0.15s ease, box-shadow 0.15s ease;">
+                <div class="bg-white/95 backdrop-blur-xl rounded-[28px] border border-gray-200/40 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_8px_32px_rgba(0,0,0,0.04)] flex flex-col" style="transition: border-color 0.15s ease, box-shadow 0.15s ease; overflow: hidden !important; border-radius: 28px;">
 
                     <textarea
                         id="chat-input"
