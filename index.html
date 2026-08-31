@@ -5171,7 +5171,7 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
             if (welcomeGraphic) {
                 welcomeGraphic.remove();
             }
-            
+
             const div = document.createElement('div');
             div.className = "message-container";
             div.innerHTML = `
@@ -5192,6 +5192,11 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                 <div data-orientation="horizontal" role="none" data-slot="separator" class="bg-separator shrink-0 h-px w-full"></div>
             `;
             chatMessages.appendChild(div);
+
+            setTimeout(() => {
+                div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                shouldAutoScroll = true;
+            }, 50);
         }
 
         function processShortcodes(text) {
@@ -5370,8 +5375,18 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                 await addVideoCards(`${currentPlaceForVideos} travel cinematic 4k`);
             }
             
-            
-            smartScrollToBottom();
+
+            if (shouldAutoScroll) {
+                const allUserMsgs = chatMessages.querySelectorAll('.message-container .user-message-text');
+                const lastUserMsg = allUserMsgs.length > 0 ? allUserMsgs[allUserMsgs.length - 1].closest('.message-container') : null;
+                if (lastUserMsg) {
+                    setTimeout(() => {
+                        lastUserMsg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                } else {
+                    smartScrollToBottom();
+                }
+            }
         }
         
         async function addSuggestions(city) {
@@ -7589,11 +7604,7 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                 </div>
             `;
             chatMessages.appendChild(div);
-            
-            setTimeout(() => {
-                div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
-            
+
             const texts = [
                 "Thinking…",
                 "Almost there…",
