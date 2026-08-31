@@ -435,7 +435,7 @@
             currentSourceIndex: 0,
             carouselIndex: 0,
             carouselImages: [],
-            groqApiKey: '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'
+            groqApiKey: null
         };
 
         // --- DOM ELEMENTS ---
@@ -949,12 +949,11 @@
             });
         }
 
-        // --- AI-POWERED CONTENT REFINEMENT (GROQ) ---
+        // --- AI-POWERED CONTENT REFINEMENT (GROQ via proxy) ---
         async function refineContentWithAI(rawContent) {
             if (!rawContent || rawContent.length < 50) return rawContent;
-            
-            const GROQ_API_KEY = appState.groqApiKey;
-            const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+            const GROQ_PROXY_URL = '/.netlify/functions/groq-proxy';
             
             const systemPrompt = `You are a senior luxury travel editor for a premium digital magazine.
 
@@ -1061,12 +1060,9 @@ Do NOT mention the source.
 Do NOT add commentary.`;
 
             try {
-                const response = await fetch(GROQ_API_URL, {
+                const response = await fetch(GROQ_PROXY_URL, {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${GROQ_API_KEY}`,
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         model: 'llama-3.1-8b-instant',
                         messages: [
