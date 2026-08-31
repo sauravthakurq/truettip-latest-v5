@@ -7711,7 +7711,7 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
         }
 
         async function callGoogleGemini(userQuery) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
             
             let contextText = '';
             conversationHistory
@@ -7793,15 +7793,12 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
             });
 
             try {
-                const response = await fetch('https://text.pollinations.ai/', {
+                const response = await fetch('https://text.pollinations.ai/openai', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        messages: messages,
-                        model: 'openai', // Default model request
-                        seed: Math.floor(Math.random() * 1000) // Randomness ke liye
+                        model: 'openai-large',
+                        messages: messages
                     })
                 });
 
@@ -7809,24 +7806,9 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                     throw new Error(`Pollination API Error: ${response.status}`);
                 }
 
-                let aiText = await response.text();
+                const data = await response.json();
+                let aiText = data.choices?.[0]?.message?.content || "Kuch response nahi aaya.";
 
-                if (aiText.includes("IMPORTANT NOTICE") && aiText.includes("Pollinations legacy text API")) {
-                    aiText = aiText.replace(/IMPORTANT NOTICE[\s\S]*?work normally\./i, "").trim();
-                    aiText = aiText.trim();
-                }
-
-                const adMarkers = [
-                    "--- **Support Pollinations.AI:** ---", 
-                    "Powered by Pollinations.AI",
-                    "Support Pollinations.AI"
-                ];
-                for (const marker of adMarkers) {
-                    if (aiText.includes(marker)) {
-                        aiText = aiText.split(marker)[0];
-                    }
-                }
-                
                 aiText = aiText.replace(/```html\n?/g, '').replace(/```\n?/g, '').trim();
 
                 if (!aiText.includes("///")) {
