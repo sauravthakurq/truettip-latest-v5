@@ -3737,7 +3737,7 @@
         let currentPlaceForVideos = localStorage.getItem('lastPlaceForVideos') || 'World Best Travel Destinations';
         
         const GROQ_PROXY_URL = '/.netlify/functions/groq-proxy';
-        const GEMINI_API_KEY = 'AIzaSyAk8NsZbQZ-TJgUwqTax7nrxtK-aA0ZadE';
+        const GEMINI_PROXY_URL = '/.netlify/functions/gemini-proxy';
         const WEATHER_API_KEY = '1c2b2fc1f845aaadd444277f9672ab8f';
 
         const overlay = document.getElementById('chat-overlay');
@@ -7648,13 +7648,13 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
         
         async function callGeminiAPI(userQuery) {
             try {
-                return await callGroqAPI(userQuery);
-            } catch (groqError) {
-                console.warn('Groq proxy failed, trying Google Gemini...', groqError);
+                return await callGoogleGemini(userQuery);
+            } catch (geminiError) {
+                console.warn('Gemini proxy failed, trying Groq...', geminiError);
                 try {
-                    return await callGoogleGemini(userQuery);
-                } catch (geminiError) {
-                    console.warn('Gemini failed, trying Pollination.ai...', geminiError);
+                    return await callGroqAPI(userQuery);
+                } catch (groqError) {
+                    console.warn('Groq failed, trying Pollination.ai...', groqError);
                     try {
                         return await callPollinationAI(userQuery);
                     } catch (pollinationError) {
@@ -7722,11 +7722,9 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
         }
 
         async function callGoogleGemini(userQuery) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-            
             let contextText = '';
             conversationHistory
-                .slice(-6) // Last 6 messages (3 exchanges)
+                .slice(-6)
                 .forEach(msg => {
                     if (msg.role === 'user') {
                         contextText += `User: ${msg.content}\n`;
@@ -7734,37 +7732,34 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                         contextText += `Assistant: ${msg.content}\n`;
                     }
                 });
-            
+
             const fullPrompt = `${SYSTEM_PROMPT}\n\n${contextText}\nUser: ${userQuery}${currentCity ? `\nDetected City: ${currentCity}` : ''}\n\nAssistant:`;
-            
-            const response = await fetch(url, {
+
+            const requestBody = {
+                contents: [{ parts: [{ text: fullPrompt }] }],
+                model: 'gemini-3.5-flash-lite'
+            };
+
+            const response = await fetch(GEMINI_PROXY_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{
-                            text: fullPrompt
-                        }]
-                    }]
-                })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
             });
-            
+
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                console.error('Gemini Error:', errorData);
-                throw new Error(`Gemini API Error: ${response.status}`);
+                console.error('Gemini Proxy Error:', errorData);
+                throw new Error(`Gemini Proxy Error: ${response.status}`);
             }
-            
+
             const data = await response.json();
-            
+
             if (!data.candidates || !data.candidates[0]) {
                 throw new Error('No response from Gemini');
             }
-            
+
             let aiText = data.candidates[0]?.content?.parts?.[0]?.text || "Kuch response nahi aaya.";
-            
+
             conversationHistory.push({
                 role: 'user',
                 content: userQuery
@@ -7773,13 +7768,13 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
                 role: 'assistant',
                 content: aiText
             });
-            
+
             if (conversationHistory.length > 10) {
                 conversationHistory = conversationHistory.slice(-10);
             }
-            
+
             aiText = aiText.replace(/```html\n?/g, '').replace(/```\n?/g, '');
-            
+
             return aiText;
         }
 
@@ -7804,14 +7799,21 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
             });
 
             try {
-                const response = await fetch('https://text.pollinations.ai/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        messages: messages,
-                        model: 'openai'
-                    })
-                });
+                const POLLINATIONS_PROXY_URL = '/.netlify/functions/pollinations-proxy';
+                let response;
+                try {
+                    response = await fetch(POLLINATIONS_PROXY_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages, model: 'openai' })
+                    });
+                } catch {
+                    response = await fetch('https://text.pollinations.ai/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages, model: 'openai' })
+                    });
+                }
 
                 if (!response.ok) {
                     throw new Error(`Pollination API Error: ${response.status}`);
@@ -10690,7 +10692,7 @@ IMPORTANT: In section 3, provide at least 7 items total (e.g., 4 attractions + 3
         });
 
         console.log('✅ Travel AI Chat Loaded');
-        console.log('🚀 Using Groq API (3 Keys) with Gemini + Pollination.ai fallback');
+        console.log('🚀 Using Gemini Proxy (5 Keys) → Groq Proxy (9 Keys) → Pollination Proxy fallback');
         console.log('🌦️ Weather API Active');
         console.log('🔑 API Status: Ready');
 
